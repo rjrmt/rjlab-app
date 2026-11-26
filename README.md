@@ -1,3 +1,141 @@
-# New repo
+# RJ Lab Command Center
 
-This repo was created by a Cursor cloud agent.
+Public telemetry for [rjlab.app](https://rjlab.app), and the private board that runs fullscreen on the bedroom Surface.
+
+The public page (`/`) is a dark World Monitor-style desk: Fort Lauderdale weather, UTC and Eastern clocks, a USGS earthquake map, South Florida NWS alerts, and the lab arcade. The portal (`/portal`) is RJ-only. It changes with the time of day, blurs sensitive tiles when guests are in the room, and takes live updates from Neo, Ops, and Ace.
+
+## Run locally
+
+```bash
+npm install
+npm run dev
+```
+
+Open [http://127.0.0.1:4317](http://127.0.0.1:4317).
+
+```bash
+npm run typecheck
+npm run build
+```
+
+## Environment
+
+Copy `.env.example` to `.env.local`. In development, empty command-center secrets fall back to the values below. In production those fallbacks are off: login and the webhook fail closed until the variables are set.
+
+| Variable | Role |
+| --- | --- |
+| `COMMAND_CENTER_PIN` | Portal PIN. Dev default when unset: `246810`. |
+| `COMMAND_CENTER_SESSION_SECRET` | HMAC key for the session cookie. At least 16 characters. Dev default when unset: `dev-only-session-secret-change-me`. |
+| `COMMAND_CENTER_WEBHOOK_SECRET` | Bearer token for `POST /api/briefing`. At least 16 characters. Dev default when unset: `dev-only-webhook-secret-change-me`. |
+| `COMMAND_CENTER_COOKIE_SECURE` | Optional `true` or `false`. Otherwise the cookie is `Secure` only when `x-forwarded-proto` is `https`. |
+| `LALY_LIVE_URL` | Host used for Laly Live launch buttons. When unset, buttons use `https://laly-live.vercel.app`. Set this to `https://live.rjlab.app` once that host is attached. |
+| `LALY_LIVE_MIRROR` | Alternate host shown on the game card. Default `https://laly-live.vercel.app`. |
+| `LALY_LIVE_PLAY_PATH` | Default `/play`. |
+| `LALY_LIVE_TV_PATH` | Default `/tv`. |
+| `LALY_LIVE_HOST_PATH` | Default `/host`. |
+
+## Public and private
+
+Public routes never import the board store:
+
+- `/`
+- `/api/public/weather` (Open-Meteo, no key)
+- `/api/public/pulse` (USGS M4.5+ and the NWS point alert for Fort Lauderdale)
+
+If a feed is down, the card says so. The clocks and the map stay up.
+
+Private routes check a signed HttpOnly `SameSite=Lax` cookie named `rj_cc_session`:
+
+- `proxy.ts` redirects `/portal` to `/login` and rejects `/api/state` with 401. In Next.js 16 this file is the network boundary that used to be called middleware.
+- `/portal` and `/api/state` verify the same cookie again before reading the board.
+
+The cookie lasts 30 days so the Surface can stay unlocked. Log out from the portal header.
+
+## Display modes
+
+America/New_York, with a manual override that sticks in the `rj_cc_mode` cookie:
+
+| Mode | Hours | What you see |
+| --- | --- | --- |
+| Morning Briefing | 5:00 AM – 11:59 AM | Priorities first, then schedule and the weather banner. |
+| Active Ops | 12:00 PM – 10:29 PM | Full board. |
+| Night Clock | 10:30 PM – 4:59 AM | Dim red clock and tomorrow's lead headline. Sleep is 11:00 PM. |
+
+## Privacy
+
+The Privacy control, or the `P` key, blurs savings, Laly ops, sensitive priorities, notes, the bot feed, and games pinned on this board. Public game launches stay visible. The choice is stored in `rj_cc_privacy`.
+
+Fullscreen is the button next to Privacy. In Microsoft Edge on the Surface: install the app from the manifest (standalone display), open the portal, then use that button or Edge kiosk / assigned access.
+
+## Games
+
+The catalog lives in `lib/games.ts`. Add a game by appending an object from `labGames()`:
+
+```ts
+{
+  id: "short-id",
+  title: "Name",
+  summary: "One line.",
+  status: "live",
+  public: true,
+  href: "https://example.com",
+  launches: [{ id: "play", label: "Play", href: "https://example.com" }],
+}
+```
+
+`public: false` keeps a catalog game off `/` and on the portal launcher only.
+
+Laly Live ships with Play (`/play`), TV Board (`/tv`), and Host Console (`/host`). The public page lists it. The portal tile is **Games & Live Events**, with those three launch buttons plus **Add game**. Pinned games are private board state. They never show on `/` and never come back from the public APIs.
+
+## Board storage
+
+`lib/store.ts` writes `data/command-center.json` (gitignored). The first read copies the labeled starter board from `lib/seed.ts`. Check-offs, notes, priorities, and pinned games go through `GET` and `POST /api/state` with the session cookie.
+
+`POST /api/state` actions:
+
+- `{ "action": "toggle-priority", "id": "..." }`
+- `{ "action": "add-priority", "title": "..." }`
+- `{ "action": "add-note", "text": "..." }`
+- `{ "action": "remove-note", "id": "..." }`
+- `{ "action": "add-game", "title": "...", "href": "https://...", "note": "" }`
+- `{ "action": "remove-game", "id": "..." }`
+
+## Briefing webhook
+
+`POST /api/briefing` is for Neo, Ops, and Ace. It does not use the session cookie.
+
+```bash
+curl -X POST http://127.0.0.1:4317/api/briefing \
+  -H "Authorization: Bearer dev-only-webhook-secret-change-me" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "source": "neo",
+    "headline": "Fit-check the enclosure before the shop opens.",
+    "message": "Morning board updated.",
+    "eventId": "neo-2026-11-27",
+    "priorities": [
+      { "id": "p-psu", "title": "Fit-check the bench PSU enclosure", "detail": "Panels are on the bench." }
+    ]
+  }'
+```
+
+- `source` is `neo`, `ops`, `ace`, or `system`.
+- `headline` is the night-clock line.
+- `message` is appended to the bot feed. `eventId` skips a duplicate.
+- `priorities` merge by `id`. New items are added. `"replace": ["priorities"]` swaps the whole list.
+- `schedule`, `activations`, and `queue` replace that section when present.
+- `savings` patches `current`, `goal`, `targetLabel`, and `note`. The summer 2027 goal starts at `$30,000` in the starter data.
+- A successful push clears the starter-data flag.
+- The response is `{ ok, revision, updatedAt }`. It does not echo the board. The portal polls `/api/state` about every 15 seconds.
+
+Activation `status` is `active`, `watch`, `hold`, `clear`, or `shipped`. `kind` is `activation`, `deadline`, or `shipment`. Queue `lane` is `workshop` or `date`.
+
+## Supabase later
+
+The file adapter and the PIN gate are the seams. Neither has to change the UI.
+
+**Storage.** Add a `command_center_state` table with `id text primary key default 'board'`, `document jsonb not null`, and `updated_at timestamptz`. Implement `CommandStore` beside `FileStateStore` in `lib/store.ts`, and switch `getStore()` when `SUPABASE_URL` and a secret key are present. Keep the service key on the server. The portal keeps talking to `/api/state`.
+
+**Auth.** `getCommandAuth()` in `lib/auth.ts` returns `EnvPinAuth`. Replace that with a provider that calls Supabase Auth, then keep issuing `rj_cc_session` from `lib/session-token.ts`, or point `readRequestSession()` at the Supabase server client. `proxy.ts`, `/portal`, and `/api/state` all go through that check.
+
+Do not import `lib/store.ts` or a Supabase service client from `/` or `/api/public/*`.
