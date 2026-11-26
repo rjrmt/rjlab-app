@@ -52,7 +52,7 @@ export function GamesLauncher({
   }
 
   return (
-    <HudFrame className="p-3">
+    <HudFrame className="p-5 sm:p-6">
       <div className="flex items-center justify-between gap-2">
         <div>
           <Kicker tone="amber">Arcade</Kicker>

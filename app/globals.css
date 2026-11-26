@@ -50,9 +50,9 @@
 
 :root,
 .dark {
-  --background: #07090c;
-  --foreground: #e7eef2;
-  --card: #0c121a;
+  --background: #07090f;
+  --foreground: #e8eef4;
+  --card: #0d111a;
   --card-foreground: #e7eef2;
   --popover: #101820;
   --popover-foreground: #e7eef2;
@@ -73,7 +73,7 @@
   --chart-3: #ff6b4a;
   --chart-4: #8ea0ad;
   --chart-5: #123246;
-  --radius: 0.35rem;
+  --radius: 0.9rem;
   --sidebar: #0c121a;
   --sidebar-foreground: #e7eef2;
   --sidebar-primary: #8eecff;
@@ -95,16 +95,41 @@
   body {
     @apply bg-background text-foreground;
     min-height: 100dvh;
+    overflow-x: clip;
+    font-feature-settings: "ss01" on, "cv11" on;
+  }
+  .nums {
+    font-variant-numeric: tabular-nums;
   }
 }
 
 .telemetry-grid {
-  background-color: #07090c;
+  background-color: #07090f;
   background-image:
-    linear-gradient(rgba(126, 235, 255, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(126, 235, 255, 0.035) 1px, transparent 1px),
-    radial-gradient(ellipse at 50% -20%, rgba(94, 231, 255, 0.08), transparent 55%);
-  background-size: 48px 48px, 48px 48px, 100% 100%;
+    linear-gradient(rgba(166, 216, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(166, 216, 255, 0.035) 1px, transparent 1px),
+    radial-gradient(ellipse at 20% -10%, rgba(62, 224, 160, 0.05), transparent 42%),
+    radial-gradient(ellipse at 80% 0%, rgba(94, 231, 255, 0.08), transparent 46%);
+  background-size: 56px 56px, 56px 56px, 100% 100%, 100% 100%;
+}
+
+.glass-panel {
+  border: 1px solid rgba(214, 236, 255, 0.16);
+  background:
+    linear-gradient(180deg, rgba(22, 30, 42, 0.78), rgba(10, 14, 22, 0.86));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 24px 60px rgba(0, 0, 0, 0.28);
+  backdrop-filter: blur(18px);
+}
+
+.dock-bar {
+  border: 1px solid rgba(214, 236, 255, 0.16);
+  background: rgba(8, 12, 18, 0.78);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 16px 40px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(22px);
 }
 
 .ticker-track {
@@ -163,6 +188,18 @@
   border: 1px solid rgba(126, 235, 255, 0.2);
   background: #0d141c;
   color: #e7eef2;
+}
+
+.globe-scene {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.globe-anchor,
+.globe-dot {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -12,7 +12,7 @@ export function HudFrame({
   return (
     <section
       className={cn(
-        "relative flex min-h-0 flex-col border border-cyan-200/15 bg-[#0c121a]/90",
+        "glass-panel relative flex min-h-0 flex-col overflow-hidden rounded-3xl",
         className,
       )}
     >

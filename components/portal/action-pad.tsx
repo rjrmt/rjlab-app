@@ -35,7 +35,7 @@ export function ActionPad({
   onRemoveNote: (id: string) => Promise<boolean>
 }) {
   return (
-    <HudFrame className="p-3">
+    <HudFrame className="p-5 sm:p-6">
       <Kicker>Touch</Kicker>
       <h2 className="text-sm font-medium">Action pad & bot feed</h2>
       <div className="mt-3 grid grid-cols-3 gap-2">

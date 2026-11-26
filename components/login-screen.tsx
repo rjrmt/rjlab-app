@@ -95,6 +95,6 @@ export function LoginScreen({ hint }: { hint: string }) {
 }
 
 function safeNext(value: string | null): string {
-  if (!value || !value.startsWith("/portal") || value.startsWith("//")) return "/portal"
+  if (!value || !/^\/portal(\/[A-Za-z0-9/_-]*)?$/.test(value)) return "/portal"
   return value
 }

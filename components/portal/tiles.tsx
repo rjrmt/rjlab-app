@@ -33,7 +33,7 @@ export function PriorityBoard({
 }) {
   const open = items.filter((item) => !item.done).length
   return (
-    <HudFrame className="p-3">
+    <HudFrame className="p-5 sm:p-6">
       <div className="flex items-center justify-between">
         <div>
           <Kicker>Today</Kicker>
@@ -69,7 +69,7 @@ export function PriorityBoard({
 
 export function ScheduleBoard({ items }: { items: ScheduleBlock[] }) {
   return (
-    <HudFrame className="p-3">
+    <HudFrame className="p-5 sm:p-6">
       <Kicker>Timeline</Kicker>
       <h2 className="text-sm font-medium">Today&apos;s schedule</h2>
       {items.length === 0 ? <p className="mt-3 text-sm text-cyan-50/60">No blocks on the timeline.</p> : null}
@@ -97,7 +97,7 @@ export function WeatherBanner({
 }) {
   const alert = alerts[0]
   return (
-    <HudFrame className="p-3">
+    <HudFrame className="p-5 sm:p-6">
       <div className="flex items-center justify-between">
         <Kicker>Conditions</Kicker>
         <StatusDot live={Boolean(weather?.ok)} />
@@ -124,7 +124,7 @@ export function WeatherBanner({
 
 export function LalyTile({ items, privacy }: { items: Activation[]; privacy: boolean }) {
   return (
-    <HudFrame className="p-3">
+    <HudFrame className="p-5 sm:p-6">
       <Kicker tone="amber">Client board</Kicker>
       <h2 className="text-sm font-medium">Laly Ops & Watches</h2>
       <PrivateVeil on={privacy}>
@@ -156,7 +156,7 @@ export function SavingsTile({ savings, privacy }: { savings: Savings; privacy: b
   const radius = 42
   const circumference = 2 * Math.PI * radius
   return (
-    <HudFrame className="p-3">
+    <HudFrame className="p-5 sm:p-6">
       <Kicker>Runway</Kicker>
       <h2 className="text-sm font-medium">Savings tracker</h2>
       <PrivateVeil on={privacy}>
@@ -168,7 +168,7 @@ export function SavingsTile({ savings, privacy }: { savings: Savings; privacy: b
               cy="50"
               r={radius}
               fill="none"
-              stroke="#f0b429"
+              stroke="#3ee0a0"
               strokeWidth="6"
               strokeLinecap="round"
               strokeDasharray={`${circumference * ratio} ${circumference}`}
@@ -194,7 +194,7 @@ export function LabTile({ items }: { items: QueueItem[] }) {
   const workshop = items.find((item) => item.lane === "workshop")
   const dates = items.filter((item) => item.lane === "date")
   return (
-    <HudFrame className="p-3">
+    <HudFrame className="p-5 sm:p-6">
       <Kicker>Bench</Kicker>
       <h2 className="text-sm font-medium">Lab & Date Night</h2>
       <div className="mt-3 grid gap-3">

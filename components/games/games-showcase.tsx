@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils"
 
 export function GamesShowcase({ games }: { games: LabGame[] }) {
   return (
-    <HudFrame className="p-3">
+    <HudFrame className="p-5 sm:p-6">
       <div className="mb-3 flex items-center justify-between gap-3">
         <div>
           <Kicker tone="amber">Arcade</Kicker>

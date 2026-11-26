@@ -24,7 +24,7 @@ export function proxy(request: NextRequest) {
       const url = request.nextUrl.clone()
       url.pathname = "/login"
       url.search = ""
-      url.searchParams.set("next", "/portal")
+      url.searchParams.set("next", path)
       return NextResponse.redirect(url)
     }
   }
@@ -33,7 +33,9 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(new URL("/portal", request.url))
   }
 
-  return NextResponse.next()
+  const requestHeaders = new Headers(request.headers)
+  requestHeaders.set("x-rj-path", path)
+  return NextResponse.next({ request: { headers: requestHeaders } })
 }
 
 export const config = {

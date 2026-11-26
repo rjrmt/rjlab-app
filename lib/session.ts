@@ -1,14 +1,18 @@
 import "server-only"
 
 import { cache } from "react"
-import { cookies } from "next/headers"
+import { cookies, headers } from "next/headers"
 import { redirect } from "next/navigation"
 
 import { readSessionToken, SESSION_COOKIE, type SessionPayload } from "@/lib/session-token"
 
 export const verifySession = cache(async (): Promise<SessionPayload> => {
   const session = await readRequestSession()
-  if (!session) redirect("/login")
+  if (!session) {
+    const path = (await headers()).get("x-rj-path") ?? ""
+    const next = path === "/portal" || path.startsWith("/portal/") ? path : "/portal"
+    redirect(`/login?next=${encodeURIComponent(next)}`)
+  }
   return session
 })
 

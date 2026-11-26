@@ -2,7 +2,7 @@
 
 Public telemetry for [rjlab.app](https://rjlab.app), and the private board that runs fullscreen on the bedroom Surface.
 
-The public page (`/`) is a dark World Monitor-style desk: Fort Lauderdale weather, UTC and Eastern clocks, a USGS earthquake map, South Florida NWS alerts, and the lab arcade. The portal (`/portal`) is RJ-only. It changes with the time of day, blurs sensitive tiles when guests are in the room, and takes live updates from Neo, Ops, and Ace.
+The public desk (`/`) is a dark World Monitor-style command deck: Fort Lauderdale weather, UTC and Eastern clocks, a spatial telemetry globe, South Florida NWS alerts, and the featured arcade. `/games` is the public games hub. The portal (`/portal`) is RJ-only, with dedicated pages for operations, the lab, and the games console. It changes with the time of day, blurs sensitive tiles when guests are in the room, and takes live updates from Neo, Ops, and Ace.
 
 ## Run locally
 
@@ -38,7 +38,8 @@ Copy `.env.example` to `.env.local`. In development, empty command-center secret
 
 Public routes never import the board store:
 
-- `/`
+- `/` public front desk
+- `/games` public games hub
 - `/api/public/weather` (Open-Meteo, no key)
 - `/api/public/pulse` (USGS M4.5+ and the NWS point alert for Fort Lauderdale)
 
@@ -46,8 +47,15 @@ If a feed is down, the card says so. The clocks and the map stay up.
 
 Private routes check a signed HttpOnly `SameSite=Lax` cookie named `rj_cc_session`:
 
-- `proxy.ts` redirects `/portal` to `/login` and rejects `/api/state` with 401. In Next.js 16 this file is the network boundary that used to be called middleware.
-- `/portal` and `/api/state` verify the same cookie again before reading the board.
+- `proxy.ts` redirects `/portal` and every `/portal/*` route to `/login` and rejects `/api/state` with 401. In Next.js 16 this file is the network boundary that used to be called middleware.
+- The portal layout and `/api/state` verify the same cookie again before reading the board.
+
+Private pages:
+
+- `/portal` overview, with a flowable 3D stack of briefing, ops, savings, and launch
+- `/portal/ops` Laly watches, priorities, schedule, and the bot feed
+- `/portal/lab` savings toward $30,000, workshop queue, and date night
+- `/portal/games` Laly Live launcher and pinned games
 
 The cookie lasts 30 days so the Surface can stay unlocked. Log out from the portal header.
 
@@ -83,7 +91,7 @@ The catalog lives in `lib/games.ts`. Add a game by appending an object from `lab
 }
 ```
 
-`public: false` keeps a catalog game off `/` and on the portal launcher only.
+`public: false` keeps a catalog game off `/` and `/games`, and on the portal launcher only.
 
 Laly Live ships with Play (`/play`), TV Board (`/tv`), and Host Console (`/host`). The public page lists it. The portal tile is **Games & Live Events**, with those three launch buttons plus **Add game**. Pinned games are private board state. They never show on `/` and never come back from the public APIs.
 

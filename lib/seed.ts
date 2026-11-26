@@ -69,7 +69,7 @@ export const SEED_STATE: CommandState = {
   ],
   savings: {
     goal: 30000,
-    current: 12450,
+    current: 15000,
     targetLabel: "Summer 2027",
     note: "Starter figure. A webhook from Ace replaces it.",
   },
