@@ -1,18 +1,24 @@
 import type { Metadata, Viewport } from "next"
-import { Geist, Geist_Mono } from "next/font/google"
+import { Geist_Mono, Newsreader, Plus_Jakarta_Sans } from "next/font/google"
 
 import { PwaRegister } from "@/components/pwa-register"
 
 import "./globals.css"
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const jakarta = Plus_Jakarta_Sans({
+  variable: "--font-jakarta",
   subsets: ["latin"],
 })
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+})
+
+const newsreader = Newsreader({
+  variable: "--font-news",
+  subsets: ["latin"],
+  style: ["normal", "italic"],
 })
 
 export const metadata: Metadata = {
@@ -53,7 +59,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} dark h-full antialiased`}>
+    <html lang="en" className={`${jakarta.variable} ${geistMono.variable} ${newsreader.variable} dark h-full antialiased`}>
       <body className="min-h-dvh bg-background text-foreground">
         {children}
         <PwaRegister />

@@ -1,4 +1,4 @@
-import { healthOf } from "@/lib/health"
+import { findProgramExercise, healthOf, normalizeWorkout } from "@/lib/health"
 import type {
   Activation,
   BotName,
@@ -55,7 +55,19 @@ export type HealthPush = {
   strain?: number | null
   steps?: number | null
   note?: string
-  workout?: Array<{ id?: string; title?: string; detail?: string; done?: boolean }>
+  sleepPerformance?: number | null
+  respiratoryRate?: number | null
+  sleepStages?: { rem?: number; deep?: number; light?: number; awake?: number } | null
+  workout?: Array<{
+    id?: string
+    title?: string
+    detail?: string
+    done?: boolean
+    muscle?: string
+    reps?: string
+    sets?: boolean[]
+    setCount?: number
+  }>
 }
 
 export function applyBriefing(
@@ -89,7 +101,7 @@ export function applyBriefing(
     savings: { ...state.savings },
     health: {
       ...healthOf(state.health),
-      workout: healthOf(state.health).workout.map((item) => ({ ...item })),
+      workout: healthOf(state.health).workout.map((item) => ({ ...item, sets: [...item.sets] })),
     },
     example: false,
     revision: state.revision + 1,
@@ -246,6 +258,39 @@ export function applyAction(body: unknown, now = new Date()): ActionResult {
         ),
     }
   }
+  if (action === "toggle-set") {
+    const id = clip((body as { id?: unknown }).id, 80)
+    const index = (body as { index?: unknown }).index
+    if (!id || typeof index !== "number" || !Number.isInteger(index) || index < 0 || index > 7) {
+      return { ok: false, error: "Missing set" }
+    }
+    return {
+      ok: true,
+      apply: (state) => {
+        const health = healthOf(state.health)
+        const workout = health.workout.map((item) => ({ ...item, sets: [...item.sets] }))
+        let current = workout.find((item) => item.id === id)
+        if (!current) {
+          const template = findProgramExercise(id)
+          if (!template) return state
+          current = template
+          workout.unshift(current)
+        }
+        const sets = current.sets.map((done, setIndex) => (setIndex === index ? !done : done))
+        const nextItem = { ...current, sets, done: sets.length > 0 && sets.every(Boolean) }
+        return touch(
+          {
+            ...state,
+            health: {
+              ...health,
+              workout: workout.map((item) => (item.id === id ? nextItem : item)).slice(0, 8),
+            },
+          },
+          now,
+        )
+      },
+    }
+  }
   if (action === "toggle-workout") {
     const id = clip((body as { id?: unknown }).id, 80)
     if (!id) return { ok: false, error: "Missing workout" }
@@ -363,7 +408,7 @@ function patchSavings(current: Savings, patch: Partial<Savings>): Savings {
 function patchHealth(current: HealthState, patch: HealthPush): HealthState {
   const next: HealthState = {
     ...current,
-    workout: current.workout.map((item) => ({ ...item })),
+    workout: current.workout.map((item) => ({ ...item, sets: Array.isArray(item.sets) ? [...item.sets] : [] })),
     sample: patch.sample === true,
   }
   const recovery = metric(patch.recovery, 0, 100)
@@ -372,12 +417,26 @@ function patchHealth(current: HealthState, patch: HealthPush): HealthState {
   const restingHr = metric(patch.restingHr, 20, 220)
   const strain = metric(patch.strain, 0, 21)
   const steps = metric(patch.steps, 0, 200_000)
+  const sleepPerformance = metric(patch.sleepPerformance, 0, 100)
+  const respiratoryRate = metric(patch.respiratoryRate, 5, 40)
   if (recovery !== undefined) next.recovery = recovery
   if (sleepHours !== undefined) next.sleepHours = sleepHours
   if (hrv !== undefined) next.hrv = hrv
   if (restingHr !== undefined) next.restingHr = restingHr
   if (strain !== undefined) next.strain = strain
   if (steps !== undefined) next.steps = steps == null ? null : Math.round(steps)
+  if (sleepPerformance !== undefined) next.sleepPerformance = sleepPerformance
+  if (respiratoryRate !== undefined) next.respiratoryRate = respiratoryRate
+  if (patch.sleepStages === null) next.sleepStages = null
+  if (patch.sleepStages && typeof patch.sleepStages === "object") {
+    const stage = (value: unknown) => (typeof value === "number" && value >= 0 && value <= 16 ? value : 0)
+    next.sleepStages = {
+      rem: stage(patch.sleepStages.rem),
+      deep: stage(patch.sleepStages.deep),
+      light: stage(patch.sleepStages.light),
+      awake: stage(patch.sleepStages.awake),
+    }
+  }
   const quality = clip(patch.sleepQuality, 40)
   if (quality) next.sleepQuality = quality
   if (typeof patch.note === "string") next.note = clip(patch.note, 160)
@@ -390,15 +449,29 @@ function patchHealth(current: HealthState, patch: HealthPush): HealthState {
   return next
 }
 
-function asWorkout(item: { id?: string; title?: string; detail?: string; done?: boolean }): WorkoutItem | null {
+function asWorkout(item: {
+  id?: string
+  title?: string
+  detail?: string
+  done?: boolean
+  muscle?: string
+  reps?: string
+  sets?: boolean[]
+  setCount?: number
+}): WorkoutItem | null {
   const title = clip(item.title, 80)
   if (!title) return null
-  return {
+  const count = typeof item.setCount === "number" && item.setCount >= 1 && item.setCount <= 8 ? Math.round(item.setCount) : 3
+  const sets = Array.isArray(item.sets) ? item.sets.slice(0, 8).map(Boolean) : Array.from({ length: count }, () => Boolean(item.done))
+  return normalizeWorkout({
     id: clip(item.id, 80) || crypto.randomUUID(),
     title,
     detail: clip(item.detail, 140),
+    muscle: clip(item.muscle, 40),
+    reps: clip(item.reps, 24),
+    sets,
     done: Boolean(item.done),
-  }
+  })
 }
 
 function metric(value: unknown, min: number, max: number): number | null | undefined {

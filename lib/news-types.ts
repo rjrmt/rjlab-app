@@ -8,6 +8,7 @@ export type NewsStory = {
   url: string
   publishedAt: string | null
   excerpt: string
+  image: string | null
 }
 
 export type NewsFeedStatus = {

@@ -1,13 +1,18 @@
 "use client"
 
+import Image from "next/image"
 import Link from "next/link"
 import { useState, type FormEvent, type ReactNode } from "react"
 import { ArrowUpRight } from "lucide-react"
 
 import { HudFrame, PrivateVeil } from "@/components/hud-frame"
 import { NewsPreview } from "@/components/portal/newspaper"
+import { SoundtrackShelf } from "@/components/portal/soundtrack-shelf"
 import { usePortal } from "@/components/portal/portal-provider"
 import { RecoveryRing } from "@/components/portal/recovery-ring"
+import { AmbientHero } from "@/components/visual/ambient-hero"
+import { PhotoCard } from "@/components/visual/photo-card"
+import { ART } from "@/lib/art"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { HEALTH_SAMPLE_LABEL, healthOf } from "@/lib/health"
@@ -30,19 +35,20 @@ export function Dashboard() {
   const ratio = Math.max(0, Math.min(1, state.savings.current / goal))
 
   return (
-    <div className="mx-auto grid max-w-6xl gap-8">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-            {greetingFor(portal.now)}, RJ
-          </h1>
-          <p className="mt-1 text-sm text-white/55">Fort Lauderdale · one desk, clear sections</p>
+    <div className="mx-auto grid min-w-0 max-w-6xl gap-8">
+      <AmbientHero priority>
+        <p className="text-sm font-medium text-[#FFB347]">Fort Lauderdale</p>
+        <h1 className="mt-1 max-w-xl text-4xl font-semibold tracking-[-0.04em] text-white sm:text-5xl">
+          {greetingFor(portal.now)}, RJ
+        </h1>
+        <p className="mt-2 max-w-md text-sm text-white/75">One desk. Clear sections. South Florida light.</p>
+        <div className="mt-4">
+          <WeatherPill
+            temp={weather?.ok ? Math.round(weather.tempF ?? 0) : null}
+            summary={weather?.ok ? weather.summary : weather ? "Weather is quiet" : "Checking weather"}
+          />
         </div>
-        <WeatherPill
-          temp={weather?.ok ? Math.round(weather.tempF ?? 0) : null}
-          summary={weather?.ok ? weather.summary : weather ? "Weather is quiet" : "Checking weather"}
-        />
-      </header>
+      </AmbientHero>
 
       <ZoneClocks now={portal.now} />
 
@@ -105,7 +111,10 @@ export function Dashboard() {
       </Section>
 
       <Section title="Body, recovery & health" href="/portal/health" action="Open health">
-        <Link href="/portal/health" className="widget block p-5 sm:p-6">
+        <Link href="/portal/health" className="relative block overflow-hidden rounded-[28px] ring-1 ring-white/15">
+          <Image src={ART.recovery} alt="A calm stretch in soft light" fill sizes="100vw" className="object-cover" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#0B0B0F]/88 via-[#0B0B0F]/70 to-[#0B0B0F]/30" />
+          <div className="relative p-5 sm:p-6">
           <PrivateVeil on={privacy}>
             <div className="grid gap-4 sm:grid-cols-[auto_1fr] sm:items-center">
               <RecoveryRing value={health.recovery} />
@@ -123,34 +132,44 @@ export function Dashboard() {
           {health.sample ? (
             <p className="mt-3 text-xs text-[#FFB347]">{HEALTH_SAMPLE_LABEL}</p>
           ) : null}
+          </div>
         </Link>
       </Section>
 
       <Section title="Lifestyle" href="/portal/lifestyle" action="Open lifestyle">
-        <div className="grid gap-3 lg:grid-cols-2">
-          <HudFrame className="p-5">
-            <p className="text-sm font-medium">Meals</p>
-            <ul className="mt-4 grid gap-3">
-              {MEAL_PICKS.map((meal) => (
-                <li key={meal.id}>
-                  <p className="text-xs text-white/40">{meal.slot}</p>
-                  <p className="text-sm font-medium">{meal.title}</p>
-                </li>
-              ))}
-            </ul>
-          </HudFrame>
-          <HudFrame className="p-5">
-            <p className="text-sm font-medium">Date night</p>
-            <ul className="mt-4 grid gap-3">
-              {DATE_PICKS.slice(0, 3).map((pick) => (
-                <li key={pick.id}>
-                  <p className="text-xs text-[#E056FD]">{pick.kind}</p>
-                  <p className="text-sm font-medium">{pick.title}</p>
-                </li>
-              ))}
-            </ul>
-          </HudFrame>
+        <div className="flex min-w-0 snap-x snap-mandatory gap-4 overflow-x-auto pb-2">
+          {MEAL_PICKS.map((meal) => (
+            <PhotoCard
+              key={meal.id}
+              src={meal.image}
+              alt={meal.alt}
+              eyebrow={meal.slot}
+              title={meal.title}
+              detail={meal.detail}
+              tags={meal.tags}
+              href="/portal/lifestyle"
+              className="w-[260px] max-w-[78vw] shrink-0 snap-start"
+              aspect="aspect-[4/5]"
+            />
+          ))}
+          {DATE_PICKS.slice(0, 2).map((pick) => (
+            <PhotoCard
+              key={pick.id}
+              src={pick.image}
+              alt={pick.alt}
+              eyebrow={pick.kind}
+              title={pick.title}
+              detail={pick.detail}
+              href="/portal/lifestyle"
+              className="w-[260px] max-w-[78vw] shrink-0 snap-start"
+              aspect="aspect-[4/5]"
+            />
+          ))}
         </div>
+      </Section>
+
+      <Section title="Soundtracks" href="/portal/lifestyle#soundtracks" action="Open playlists">
+        <SoundtrackShelf />
       </Section>
 
       <Section title="The Paper" href="/portal/news" action="Open the paper">
@@ -158,6 +177,15 @@ export function Dashboard() {
       </Section>
 
       <Section title="Ops, savings & lab" href="/portal/lab" action="Open lab">
+        <PhotoCard
+          src={ART.lab}
+          alt="A laptop on a wooden desk"
+          eyebrow="Workshop"
+          title={workshop?.title ?? "The bench is clear"}
+          detail={workshop ? workshop.when : "No build queued."}
+          href="/portal/lab"
+          aspect="aspect-[16/7]"
+        />
         <div className="grid gap-3 lg:grid-cols-2">
           <HudFrame className="p-5">
             <p className="text-sm font-medium">Savings</p>
@@ -184,15 +212,15 @@ export function Dashboard() {
       </Section>
 
       <Section title="Games" href="/portal/games" action="Open games">
-        <HudFrame className="flex flex-wrap items-center justify-between gap-3 p-5">
-          <div>
-            <p className="text-lg font-semibold">Laly Live</p>
-            <p className="text-sm text-white/55">Play, TV Board, and Host Console.</p>
-          </div>
-          <Link href="/portal/games" className="inline-flex h-11 items-center rounded-full bg-[#F4EDE4] px-4 text-sm font-medium text-[#121218]">
-            Open arcade
-          </Link>
-        </HudFrame>
+        <PhotoCard
+          src={ART.arcade}
+          alt="Stage lights and confetti over a crowd"
+          eyebrow="Live room"
+          title="Laly Live"
+          detail="Play, TV Board, and Host Console."
+          href="/portal/games"
+          aspect="aspect-[16/7]"
+        />
       </Section>
     </div>
   )
@@ -210,7 +238,7 @@ function Section({
   children: ReactNode
 }) {
   return (
-    <section className="grid gap-3">
+    <section className="grid min-w-0 gap-3">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-sm font-semibold tracking-tight text-white/70">{title}</h2>
         <Link href={href} className="inline-flex items-center gap-1 text-xs text-white/45">

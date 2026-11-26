@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
+import { motion, useReducedMotion } from "framer-motion"
 import {
   Ellipsis,
   Eye,
@@ -54,6 +55,7 @@ export function PortalShell({ children }: { children: ReactNode }) {
   const pathname = usePathname()
   const portal = usePortal()
   const night = portal.mode === "night"
+  const reduce = useReducedMotion()
 
   return (
     <div data-display={portal.mode} className="apple-canvas cc-root min-h-dvh text-foreground lg:pl-[248px]">
@@ -71,12 +73,15 @@ export function PortalShell({ children }: { children: ReactNode }) {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "flex h-11 items-center gap-3 rounded-2xl px-3 text-sm",
-                  active ? "bg-[#F4EDE4] text-[#121218]" : "text-white/75 hover:bg-white/6",
+                  "relative flex h-11 items-center gap-3 rounded-2xl px-3 text-[15px]",
+                  active ? "text-[#121218]" : "text-white/80 hover:bg-white/6",
                 )}
               >
-                <Icon className="size-4" />
-                {item.label}
+                {active ? <ActivePill layoutId="desk-pill" reduce={Boolean(reduce)} radius="rounded-2xl" /> : null}
+                <span className="relative z-10 flex items-center gap-3">
+                  <Icon className="size-4" />
+                  {item.label}
+                </span>
               </Link>
             )
           })}
@@ -90,21 +95,25 @@ export function PortalShell({ children }: { children: ReactNode }) {
             <p className="text-xs text-white/45">{MODE_LABEL[portal.mode]}</p>
           </div>
           <div role="radiogroup" aria-label="Display mode" className="grid grid-cols-4 rounded-full bg-white/6 p-1">
-            {CHOICES.map((option) => (
-              <button
-                key={option.id}
-                type="button"
-                role="radio"
-                aria-checked={portal.choice === option.id}
-                className={cn(
-                  "h-9 rounded-full px-2.5 text-xs sm:px-3",
-                  portal.choice === option.id ? "bg-[#F4EDE4] text-[#121218]" : "text-white/65",
-                )}
-                onClick={() => portal.choose(option.id)}
-              >
-                {option.label}
-              </button>
-            ))}
+            {CHOICES.map((option) => {
+              const active = portal.choice === option.id
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  className={cn(
+                    "relative h-11 rounded-full px-2.5 text-[13px] sm:px-3",
+                    active ? "text-[#121218]" : "text-white/75",
+                  )}
+                  onClick={() => portal.choose(option.id)}
+                >
+                  {active ? <ActivePill layoutId="mode-pill" reduce={Boolean(reduce)} radius="rounded-full" /> : null}
+                  <span className="relative z-10">{option.label}</span>
+                </button>
+              )
+            })}
           </div>
           <Button
             type="button"
@@ -135,7 +144,7 @@ export function PortalShell({ children }: { children: ReactNode }) {
         </p>
       ) : null}
 
-      <div className="px-4 pt-5 pb-[calc(7.5rem+env(safe-area-inset-bottom))] lg:pb-10">
+      <div className="px-4 pt-6 pb-[calc(7.5rem+env(safe-area-inset-bottom))] sm:px-6 lg:pb-12">
         {night ? (
           <NightClock
             time={formatClock(portal.now, "America/New_York")}
@@ -161,16 +170,24 @@ export function PortalShell({ children }: { children: ReactNode }) {
               key={item.href}
               href={item.href}
               className={cn(
-                "flex h-12 flex-col items-center justify-center gap-0.5 rounded-[22px] text-[10px]",
-                active ? "bg-[#F4EDE4] text-[#121218]" : "text-white/70",
+                "relative flex h-12 flex-col items-center justify-center gap-0.5 rounded-[22px] text-[11px]",
+                active ? "text-[#121218]" : "text-white/80",
               )}
             >
-              <Icon className="size-4" />
-              {item.label}
+              {active ? <ActivePill layoutId="tab-pill" reduce={Boolean(reduce)} radius="rounded-[22px]" /> : null}
+              <span className="relative z-10 flex flex-col items-center gap-0.5">
+                <Icon className="size-4" />
+                {item.label}
+              </span>
             </Link>
           )
         })}
       </nav>
     </div>
   )
+}
+
+function ActivePill({ layoutId, reduce, radius }: { layoutId: string; reduce: boolean; radius: string }) {
+  if (reduce) return <span className={cn("absolute inset-0 bg-[#F4EDE4]", radius)} />
+  return <motion.span layoutId={layoutId} className={cn("absolute inset-0 bg-[#F4EDE4]", radius)} transition={{ type: "spring", stiffness: 420, damping: 34 }} />
 }

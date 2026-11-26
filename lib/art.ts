@@ -1,0 +1,26 @@
+export const ART = {
+  hero: "/images/hero-miami-twilight.jpg",
+  salmon: "/images/meal-salmon-bowl.jpg",
+  ribs: "/images/meal-steak-avocado.jpg",
+  yogurt: "/images/meal-acai-protein.jpg",
+  waterfront: "/images/date-waterfront.jpg",
+  cocktail: "/images/date-rooftop-cocktail.jpg",
+  cinema: "/images/date-cinema.jpg",
+  palms: "/images/date-las-olas.jpg",
+  workout: "/images/workout-training.jpg",
+  recovery: "/images/recovery-calm.jpg",
+  arcade: "/images/arcade-laly-live.jpg",
+  lab: "/images/lab-workspace.jpg",
+  desk: "/images/portrait-desk.jpg",
+  playlist: {
+    focus: "/images/playlist-focus.jpg",
+    gym: "/images/playlist-gym.jpg",
+    drive: "/images/playlist-drive.jpg",
+    lounge: "/images/playlist-lounge.jpg",
+  },
+  news: {
+    local: "/images/news-local.jpg",
+    us: "/images/news-us.jpg",
+    world: "/images/news-world.jpg",
+  },
+} as const

@@ -62,11 +62,21 @@ export type PinnedGame = {
   note: string
 }
 
+export type SleepStages = {
+  rem: number
+  deep: number
+  light: number
+  awake: number
+}
+
 export type WorkoutItem = {
   id: string
   title: string
   detail: string
   done: boolean
+  muscle: string
+  reps: string
+  sets: boolean[]
 }
 
 export type HealthState = {
@@ -74,6 +84,9 @@ export type HealthState = {
   recovery: number | null
   sleepHours: number | null
   sleepQuality: string
+  sleepPerformance: number | null
+  respiratoryRate: number | null
+  sleepStages: SleepStages | null
   hrv: number | null
   restingHr: number | null
   strain: number | null

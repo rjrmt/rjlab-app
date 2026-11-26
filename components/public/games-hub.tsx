@@ -1,5 +1,7 @@
 "use client"
 
+import { PhotoCard } from "@/components/visual/photo-card"
+import { ART } from "@/lib/art"
 import { HudFrame, Kicker, StatusDot } from "@/components/hud-frame"
 import { PublicShell } from "@/components/shell/public-shell"
 import { buttonVariants } from "@/components/ui/button"
@@ -10,8 +12,16 @@ export function GamesHub({ games }: { games: LabGame[] }) {
   return (
     <PublicShell>
         <div className="mx-auto grid max-w-3xl gap-4">
+          <PhotoCard
+            src={ART.arcade}
+            alt="Stage lights and confetti over a crowd"
+            eyebrow="Public arcade"
+            title="Laly Live"
+            detail="A phone is the buzzer. The TV board and the host console stay with the room."
+            aspect="aspect-[16/7]"
+          />
           <div>
-            <h1 className="text-3xl font-semibold tracking-tight">Games</h1>
+            <h1 className="text-3xl font-semibold tracking-[-0.03em]">Games</h1>
             <p className="mt-2 max-w-xl text-sm leading-6 text-white/65">
               RJ Lab web games. Laly Live is the room-scale board. The next title is one object in lib/games.ts.
             </p>

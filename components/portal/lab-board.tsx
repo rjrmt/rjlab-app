@@ -1,5 +1,7 @@
 "use client"
 
+import { PhotoCard } from "@/components/visual/photo-card"
+import { ART } from "@/lib/art"
 import { ActionPad } from "@/components/portal/action-pad"
 import { usePortal } from "@/components/portal/portal-provider"
 import { LabTile, SavingsTile } from "@/components/portal/tiles"
@@ -10,6 +12,16 @@ export function LabBoard() {
 
   return (
       <div className="mx-auto grid max-w-6xl gap-4 lg:grid-cols-12">
+        <div className="lg:col-span-12">
+          <PhotoCard
+            src={ART.lab}
+            alt="A laptop on a wooden desk"
+            eyebrow="Lab"
+            title="Workshop and runway"
+            detail="From $15,000 toward $30,000, and the next build on the bench."
+            aspect="aspect-[16/6]"
+          />
+        </div>
         <div className="lg:col-span-6">
           <SavingsTile savings={state.savings} privacy={privacy} />
         </div>

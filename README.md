@@ -52,8 +52,8 @@ Private routes check a signed HttpOnly `SameSite=Lax` cookie named `rj_cc_sessio
 
 Private pages:
 
-- `/portal` categorized bento: today, health, lifestyle, the paper, savings, and games
-- `/portal/health` recovery, sleep, HRV, strain, steps, and today's workout
+- `/portal` categorized bento: today, health, lifestyle, soundtracks, the paper, savings, and games
+- `/portal/health` Whoop-style recovery, strain, sleep performance, and a zone-based workout
 - `/portal/lifestyle` meal picks and Fort Lauderdale date-night suggestions
 - `/portal/news` the in-app newspaper: Local, US, and World
 - `/portal/ops` Laly watches, priorities, schedule, and the bot feed
@@ -144,7 +144,7 @@ curl -X POST http://127.0.0.1:4317/api/briefing \
 - `priorities` merge by `id`. New items are added. `"replace": ["priorities"]` swaps the whole list.
 - `schedule`, `activations`, and `queue` replace that section when present.
 - `savings` patches `current`, `goal`, `targetLabel`, and `note`. The summer 2027 goal starts at `$30,000` in the starter data.
-- `health` patches recovery, sleep, HRV, resting heart rate, strain, steps, and the workout list. A health payload marks the tile as synced. Until then the board shows starter numbers labeled `Sample · Ready for Apple Health / Whoop sync`.
+- `health` patches recovery, sleep hours, sleep performance, respiratory rate, sleep stages, HRV, resting heart rate, strain (0–21), steps, and the workout list (`muscle`, `reps`, `sets`). A health payload marks the tile as synced. Until then the board shows starter numbers labeled `Sample · Ready for Apple Health / Whoop sync`.
 - A successful push clears the starter-data flag. Health stays marked sample until a `health` object arrives.
 - The response is `{ ok, revision, updatedAt }`. It does not echo the board. The portal polls `/api/state` about every 15 seconds.
 

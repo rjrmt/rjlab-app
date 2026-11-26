@@ -3,104 +3,81 @@
 import Link from "next/link"
 import { Lock } from "lucide-react"
 
-import { HudFrame } from "@/components/hud-frame"
 import { PublicShell } from "@/components/shell/public-shell"
 import { useNow } from "@/components/use-now"
 import { usePublicSignals } from "@/components/use-public-signals"
+import { AmbientHero } from "@/components/visual/ambient-hero"
+import { PhotoCard } from "@/components/visual/photo-card"
 import { ZoneClocks } from "@/components/zone-clocks"
-import { buttonVariants } from "@/components/ui/button"
+import { ART } from "@/lib/art"
 import type { LabGame } from "@/lib/games"
 import { greetingFor } from "@/lib/time"
-import { cn } from "@/lib/utils"
 
 export function FrontPage({ games }: { games: LabGame[] }) {
   const now = useNow()
   const { weather, error } = usePublicSignals()
   const clock = now ?? new Date()
+  const temp = weather?.ok ? `${Math.round(weather.tempF ?? 0)}°` : "—"
+  const summary = weather?.ok ? weather.summary : weather ? "Weather is quiet" : "Checking weather"
 
   return (
     <PublicShell>
       <main className="grid gap-6">
-        <header className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="text-sm text-white/50">{greetingFor(clock)}</p>
-            <h1 className="mt-1 text-4xl font-semibold tracking-tight">RJ Lab</h1>
-            <p className="mt-2 max-w-md text-sm leading-6 text-white/60">
-              Projects and operations in Fort Lauderdale. The private desk stays behind the lock.
-            </p>
+        <AmbientHero priority>
+          <p className="text-sm font-medium text-[#FFB347]">{greetingFor(clock)}</p>
+          <h1 className="mt-1 max-w-xl text-5xl font-semibold tracking-[-0.04em] text-white sm:text-6xl">RJ Lab</h1>
+          <p className="mt-3 max-w-md text-sm leading-6 text-white/75">
+            Projects and operations in Fort Lauderdale. The private desk stays behind the lock.
+          </p>
+          <div className="mt-5 flex flex-wrap items-center gap-3">
+            <Link href="/portal" className="inline-flex h-12 items-center gap-2 rounded-full bg-[#F4EDE4] px-5 text-sm font-medium text-[#121218] shadow-[inset_0_1px_0_rgba(255,255,255,0.7)]">
+              <Lock className="size-4" />
+              Unlock portal
+            </Link>
+            <span className="rounded-full border border-white/20 bg-black/25 px-3 py-2 text-sm text-white backdrop-blur-xl">
+              <span className="nums font-semibold text-[#FFB347]">{temp}</span>
+              <span className="ml-2">{summary}</span>
+            </span>
           </div>
-          <Link href="/portal" className="inline-flex h-12 items-center gap-2 rounded-full bg-[#F4EDE4] px-5 text-sm font-medium text-[#121218] lg:hidden">
-            <Lock className="size-4" />
-            RJ Portal
-          </Link>
-        </header>
+        </AmbientHero>
 
         <ZoneClocks now={now} />
+        {error && !weather ? <p className="text-sm text-[#FFD7A1]">Weather link dropped. The clocks stay up.</p> : null}
 
-        <div className="grid gap-3 lg:grid-cols-2">
-          <HudFrame className="p-6">
-            <p className="text-sm text-white/45">Fort Lauderdale</p>
-            {!weather && !error ? <div className="mt-4 h-16 animate-pulse rounded-2xl bg-white/8" /> : null}
-            {weather?.ok ? (
-              <>
-                <p className="nums mt-2 text-5xl font-semibold">{Math.round(weather.tempF ?? 0)}°</p>
-                <p className="mt-1 text-sm text-white/70">{weather.summary}</p>
-                <p className="mt-4 text-sm text-white/45">
-                  Feels {weather.apparentF ?? "—"}° · {weather.humidity ?? "—"}% humidity · {weather.windMph ?? "—"} mph
-                </p>
-              </>
-            ) : null}
-            {weather && !weather.ok ? <p className="mt-4 text-sm text-[#FFD7A1]">Weather is quiet. The clocks stay up.</p> : null}
-            {error && !weather ? <p className="mt-4 text-sm text-[#FFD7A1]">Weather link dropped.</p> : null}
-          </HudFrame>
-          <HudFrame className="p-6">
-            <p className="text-sm text-white/45">RJ</p>
-            <h2 className="mt-2 text-xl font-semibold">Projects & Operations Leader</h2>
-            <p className="mt-2 text-sm leading-6 text-white/60">Fort Lauderdale, Florida.</p>
-            <div className="mt-5 flex flex-wrap gap-2">
-              <a className={cn(buttonVariants({ variant: "outline" }), "h-11 rounded-full px-4")} href="https://www.linkedin.com/in/rjrmt/" target="_blank" rel="noopener noreferrer">
+        <section className="grid gap-4 md:grid-cols-2">
+          <PhotoCard
+            src={ART.desk}
+            alt="A quiet modern workspace"
+            eyebrow="RJ"
+            title="Projects & Operations"
+            detail="Fort Lauderdale. LinkedIn and X live on the card."
+            aspect="aspect-[16/11]"
+          />
+          <div className="grid content-end gap-3">
+            <div className="flex flex-wrap gap-2">
+              <a className="inline-flex h-11 items-center rounded-full border border-white/15 bg-white/8 px-4 text-sm backdrop-blur-xl" href="https://www.linkedin.com/in/rjrmt/" target="_blank" rel="noopener noreferrer">
                 LinkedIn
               </a>
-              <a className={cn(buttonVariants({ variant: "outline" }), "h-11 rounded-full px-4")} href="https://x.com/RamautarRj" target="_blank" rel="noopener noreferrer">
+              <a className="inline-flex h-11 items-center rounded-full border border-white/15 bg-white/8 px-4 text-sm backdrop-blur-xl" href="https://x.com/RamautarRj" target="_blank" rel="noopener noreferrer">
                 X
               </a>
-              <Link href="/games" className={cn(buttonVariants({ variant: "outline" }), "h-11 rounded-full px-4")}>
+              <Link href="/games" className="inline-flex h-11 items-center rounded-full border border-white/15 bg-white/8 px-4 text-sm backdrop-blur-xl">
                 Games
               </Link>
             </div>
-          </HudFrame>
-        </div>
-
-        <section className="grid gap-3">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-white/70">Games</h2>
-            <Link href="/games" className="text-xs text-white/45">Open the hub</Link>
+            {games.map((game) => (
+              <PhotoCard
+                key={game.id}
+                src={ART.arcade}
+                alt="A crowd under stage lights and confetti"
+                eyebrow={game.status}
+                title={game.title}
+                detail={game.summary}
+                href="/games"
+                aspect="aspect-[16/10]"
+              />
+            ))}
           </div>
-          {games.length === 0 ? <p className="text-sm text-white/55">No public games are listed.</p> : null}
-          {games.map((game) => (
-            <HudFrame key={game.id} className="p-5">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <h3 className="text-lg font-semibold">{game.title}</h3>
-                  <p className="mt-1 text-sm leading-6 text-white/60">{game.summary}</p>
-                </div>
-                <span className="rounded-full bg-white/8 px-2.5 py-1 text-xs capitalize text-white/70">{game.status}</span>
-              </div>
-              <div className="mt-4 flex flex-wrap gap-2">
-                {game.launches.map((launch) => (
-                  <a
-                    key={launch.id}
-                    href={launch.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={cn(buttonVariants({ variant: launch.id === "play" ? "default" : "outline" }), "h-11 rounded-full px-4")}
-                  >
-                    {launch.label}
-                  </a>
-                ))}
-              </div>
-            </HudFrame>
-          ))}
         </section>
       </main>
     </PublicShell>

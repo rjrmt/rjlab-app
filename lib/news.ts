@@ -264,6 +264,7 @@ function parseFeed(xml: string, feed: NewsFeed): NewsStory[] {
       url: parsed.toString(),
       publishedAt: published,
       excerpt,
+      image: imageOf(block),
     })
   }
   return stories.sort(byDate)
@@ -294,6 +295,32 @@ function linkOf(block: string): string {
   }
   const guid = plain(block.match(/<guid\b[^>]*>([\s\S]*?)<\/guid>/i)?.[1] ?? "")
   return guid.startsWith("http") ? guid : ""
+}
+
+function imageOf(block: string): string | null {
+  const tags = [...block.matchAll(/<(?:media:content|media:thumbnail|enclosure)\b([^>]*)\/?>/gi)]
+  for (const tag of tags) {
+    const attrs = tag[1] ?? ""
+    const type = attrs.match(/\btype=["']([^"']+)["']/i)?.[1] ?? ""
+    if (type && !type.startsWith("image")) continue
+    const raw = attrs.match(/\burl=["']([^"']+)["']/i)?.[1]
+    const url = safeImage(raw)
+    if (url) return url
+  }
+  const img = block.match(/<img\b[^>]*\bsrc=["']([^"']+)["']/i)?.[1]
+  return safeImage(img)
+}
+
+function safeImage(raw: string | undefined): string | null {
+  if (!raw) return null
+  const decoded = decode(raw).trim()
+  if (!decoded.startsWith("http")) return null
+  if (/\.(mp3|mp4|m4a|wav|pdf)(\?|$)/i.test(decoded)) return null
+  try {
+    return assertPublicUrl(decoded).toString()
+  } catch {
+    return null
+  }
 }
 
 function dateOf(block: string): string | null {

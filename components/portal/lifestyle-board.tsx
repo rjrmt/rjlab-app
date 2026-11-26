@@ -1,51 +1,56 @@
 "use client"
 
-import { HudFrame } from "@/components/hud-frame"
+import { SoundtrackPlayer } from "@/components/portal/soundtrack-shelf"
 import { usePortal } from "@/components/portal/portal-provider"
+import { PhotoCard } from "@/components/visual/photo-card"
 import { DATE_PICKS, MEAL_PICKS } from "@/lib/lifestyle"
 
-export function LifestyleBoard() {
+export function LifestyleBoard({ initialPlaylist }: { initialPlaylist?: string }) {
   const dates = usePortal().state.queue.filter((item) => item.lane === "date")
   return (
-    <div className="mx-auto grid max-w-5xl gap-8">
+    <div className="mx-auto grid max-w-6xl gap-8">
       <header>
-        <h1 className="text-3xl font-semibold tracking-tight">Lifestyle</h1>
-        <p className="mt-1 max-w-xl text-sm text-white/55">
-          A short menu so the day does not stall on food or plans. Suggestions, not reservations.
+        <p className="text-sm font-medium text-[#FFB347]">Fort Lauderdale</p>
+        <h1 className="mt-1 text-[34px] font-semibold tracking-[-0.03em] text-[#F5F5F7]">Lifestyle</h1>
+        <p className="mt-2 max-w-xl text-[17px] leading-7 text-[#D4D4D8]">
+          A short menu so the day does not stall. Suggestions, not reservations.
         </p>
       </header>
-      <section className="grid gap-3">
+      <SoundtrackPlayer initialPlaylist={initialPlaylist} />
+      <section className="grid gap-4">
         <h2 className="text-sm font-semibold text-white/70">Meals</h2>
-        <div className="grid gap-3 lg:grid-cols-3">
+        <div className="grid gap-4 md:grid-cols-3">
           {MEAL_PICKS.map((meal) => (
-            <HudFrame key={meal.id} className="p-5">
-              <p className="text-xs text-[#FFB347]">{meal.slot}</p>
-              <h3 className="mt-2 text-lg font-semibold">{meal.title}</h3>
-              <p className="mt-2 text-sm leading-6 text-white/60">{meal.detail}</p>
-              <div className="mt-4 flex flex-wrap gap-2">
-                {meal.tags.map((tag) => (
-                  <span key={tag} className="rounded-full bg-white/8 px-2.5 py-1 text-xs text-white/70">
-                    {tag}
-                  </span>
-                ))}
-              </div>
-            </HudFrame>
+            <PhotoCard
+              key={meal.id}
+              src={meal.image}
+              alt={meal.alt}
+              eyebrow={meal.slot}
+              title={meal.title}
+              detail={meal.detail}
+              tags={meal.tags}
+              aspect="aspect-[4/5]"
+            />
           ))}
         </div>
       </section>
-      <section className="grid gap-3">
+      <section className="grid gap-4">
         <h2 className="text-sm font-semibold text-white/70">Date nights · RJ & Ines</h2>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2">
           {DATE_PICKS.map((pick) => (
-            <HudFrame key={pick.id} className="p-5">
-              <p className="text-xs text-[#E056FD]">{pick.kind}</p>
-              <h3 className="mt-2 text-lg font-semibold">{pick.title}</h3>
-              <p className="mt-2 text-sm leading-6 text-white/60">{pick.detail}</p>
-            </HudFrame>
+            <PhotoCard
+              key={pick.id}
+              src={pick.image}
+              alt={pick.alt}
+              eyebrow={pick.kind}
+              title={pick.title}
+              detail={pick.detail}
+              aspect="aspect-[16/11]"
+            />
           ))}
         </div>
         {dates.length > 0 ? (
-          <HudFrame className="p-5">
+          <div className="widget p-5">
             <p className="text-sm font-medium">On the board</p>
             <ul className="mt-3 grid gap-2">
               {dates.map((item) => (
@@ -55,7 +60,7 @@ export function LifestyleBoard() {
                 </li>
               ))}
             </ul>
-          </HudFrame>
+          </div>
         ) : null}
       </section>
     </div>
