@@ -27,7 +27,7 @@ export async function GET(request: Request) {
     sameSite: "lax",
     secure: cookieSecure(request),
     path: "/",
-    maxAge: 600,
+    maxAge: 1800,
   })
   return response
 }

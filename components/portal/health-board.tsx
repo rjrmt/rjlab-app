@@ -21,10 +21,18 @@ type WhoopDaily = {
   raw: { respiratoryRate?: number | null; sleepStages?: SleepStages | null } | null
 }
 
-export function HealthBoard({ whoopNotice }: { whoopNotice?: string }) {
+export function HealthBoard({
+  whoopNotice,
+  whoopReason,
+  whoopRefresh,
+}: {
+  whoopNotice?: string
+  whoopReason?: string
+  whoopRefresh?: "missing"
+}) {
   const portal = usePortal()
   const health = healthOf(portal.state.health)
-  const [whoop, setWhoop] = useState<{ configured: boolean; whoop: boolean; connected: boolean; daily: WhoopDaily | null } | null>(null)
+  const [whoop, setWhoop] = useState<{ configured: boolean; whoop: boolean; connected: boolean; refreshable?: boolean; daily: WhoopDaily | null } | null>(null)
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
@@ -51,6 +59,7 @@ export function HealthBoard({ whoopNotice }: { whoopNotice?: string }) {
   const stages = daily?.raw?.sleepStages ?? health.sleepStages
   const zone = ZONE_PLAN[recoveryZone(recovery)]
   const live = Boolean(daily)
+  const reauth = whoop?.connected ? whoop.refreshable === false : whoopRefresh === "missing"
 
   async function syncWhoop() {
     setBusy(true)
@@ -105,10 +114,9 @@ export function HealthBoard({ whoopNotice }: { whoopNotice?: string }) {
       {whoopNotice === "connected" ? (
         <p className="rounded-2xl bg-[#00E38C]/12 px-4 py-3 text-[15px] leading-6 text-[#B8F5D8]">Whoop is connected.</p>
       ) : null}
+      {reauth ? <p className="text-[13px] leading-5 text-[#A1A1AA]">Connected — re-authenticate when session expires.</p> : null}
       {whoopNotice === "error" ? (
-        <p className="rounded-2xl bg-[#FF4D4D]/12 px-4 py-3 text-[15px] leading-6 text-[#FFD0D0]">
-          Whoop did not connect. Check the redirect URL, the client secret, and the database key.
-        </p>
+        <p className="rounded-2xl bg-[#FF4D4D]/12 px-4 py-3 text-[15px] leading-6 text-[#FFD0D0]">{whoopErrorCopy(whoopReason)}</p>
       ) : null}
       {!live && health.sample ? (
         <p className="rounded-2xl bg-[#FFE14A]/12 px-4 py-3 text-[15px] leading-6 text-[#FFE9A0]">{HEALTH_SAMPLE_LABEL}</p>
@@ -173,6 +181,25 @@ export function HealthBoard({ whoopNotice }: { whoopNotice?: string }) {
       <TrainingBoard recovery={recovery} />
     </div>
   )
+}
+
+function whoopErrorCopy(reason: string | undefined): string {
+  switch (reason) {
+    case "state_mismatch":
+      return "The Whoop return didn't match this browser. Connect again."
+    case "missing_code":
+      return "Whoop didn't return an authorization code."
+    case "token_exchange_failed":
+      return "Whoop refused the token exchange. Check the redirect URL and client secret."
+    case "save_failed":
+      return "Whoop authorized, but the desk couldn't store the connection."
+    case "invalid_scope":
+      return "Whoop rejected a requested permission."
+    case "access_denied":
+      return "Whoop access was denied."
+    default:
+      return "Whoop did not connect. Check the redirect URL, the client secret, and the database key."
+  }
 }
 
 function Gauge({ label, detail, ring }: { label: string; detail: string; ring: ReactNode }) {

@@ -12,12 +12,12 @@ export function proxy(request: NextRequest) {
   const token = request.cookies.get(SESSION_COOKIE)?.value
   const authed = Boolean(readSessionToken(token))
 
-  if (path === "/api/whoop/webhook" || (path === "/api/briefing" && request.method !== "GET")) {
+  if (
+    path === "/api/whoop/webhook" ||
+    path === "/api/whoop/callback" ||
+    (path === "/api/briefing" && request.method !== "GET")
+  ) {
     return NextResponse.next()
-  }
-
-  if (path === "/api/whoop/callback" && !authed) {
-    return NextResponse.redirect(new URL("/login?next=/portal/health", request.url))
   }
 
   const pinApi =
@@ -32,7 +32,6 @@ export function proxy(request: NextRequest) {
     path.startsWith("/api/workouts/") ||
     path.startsWith("/api/mini-apps/") ||
     path === "/api/whoop/connect" ||
-    path === "/api/whoop/callback" ||
     path === "/api/whoop/sync" ||
     path === "/api/whoop/disconnect"
 

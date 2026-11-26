@@ -8,8 +8,9 @@ import { safeEqual } from "@/lib/safe-equal"
 import { getSupabaseAdmin, logCommandError } from "@/lib/supabase"
 import { decryptSecret, encryptSecret } from "@/lib/token-box"
 
-export const WHOOP_SCOPES = "read:recovery read:sleep read:cycles read:workout read:body_measurement offline"
+export const WHOOP_SCOPES = "read:recovery read:sleep read:cycles read:workout read:body_measurement"
 export const WHOOP_STATE_COOKIE = "rj_whoop_state"
+const PRODUCTION_REDIRECT = "https://www.rjlab.app/api/whoop/callback"
 const WHOOP_ORIGIN = "https://api.prod.whoop.com"
 const AUTH_URL = `${WHOOP_ORIGIN}/oauth/oauth2/auth`
 const TOKEN_URL = `${WHOOP_ORIGIN}/oauth/oauth2/token`
@@ -31,13 +32,29 @@ export type WhoopDailyRow = {
   updated_at?: string
 }
 
+function envClean(name: string): string {
+  return (process.env[name] ?? "").replace(/[\r\n]/g, "").trim()
+}
+
 export function whoopConfigured(): boolean {
-  return Boolean(process.env.WHOOP_CLIENT_ID?.trim() && process.env.WHOOP_CLIENT_SECRET?.trim())
+  return Boolean(envClean("WHOOP_CLIENT_ID") && envClean("WHOOP_CLIENT_SECRET"))
 }
 
 export function whoopClientId(): string | null {
-  const id = process.env.WHOOP_CLIENT_ID?.trim()
-  return id || null
+  return envClean("WHOOP_CLIENT_ID") || null
+}
+
+export function whoopClientSecret(): string | null {
+  return envClean("WHOOP_CLIENT_SECRET") || null
+}
+
+export function whoopAuthorizeScopes(offline?: boolean): string {
+  const requested = envClean("WHOOP_SCOPES")
+  const scopes = (requested || WHOOP_SCOPES).split(/\s+/).filter((scope) => scope && scope !== "offline")
+  const setting = envClean("WHOOP_INCLUDE_OFFLINE")
+  const allowOffline = offline === false ? false : offline === true || setting === "1" || setting === "true" || setting === "yes"
+  if (allowOffline) scopes.push("offline")
+  return scopes.join(" ")
 }
 
 export function makeWhoopState(): string {
@@ -46,28 +63,29 @@ export function makeWhoopState(): string {
 }
 
 export function whoopRedirectUri(request: Request): string {
-  const configured = process.env.WHOOP_REDIRECT_URI?.trim()
+  const configured = envClean("WHOOP_REDIRECT_URI")
   if (configured) return configured
+  if (process.env.VERCEL || process.env.NODE_ENV === "production") return PRODUCTION_REDIRECT
   const url = new URL(request.url)
   const proto = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim() || url.protocol.replace(":", "")
   const host = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim() || request.headers.get("host") || url.host
   return `${proto}://${host}/api/whoop/callback`
 }
 
-export function whoopAuthorizeUrl(state: string, redirectUri: string): string | null {
+export function whoopAuthorizeUrl(state: string, redirectUri: string, offline?: boolean): string | null {
   const clientId = whoopClientId()
   if (!clientId) return null
   const url = new URL(AUTH_URL)
   url.searchParams.set("client_id", clientId)
   url.searchParams.set("redirect_uri", redirectUri)
   url.searchParams.set("response_type", "code")
-  url.searchParams.set("scope", WHOOP_SCOPES)
+  url.searchParams.set("scope", whoopAuthorizeScopes(offline))
   url.searchParams.set("state", state)
   return url.toString()
 }
 
 export function whoopSignatureOk(rawBody: string, signature: string | null, timestamp: string | null): boolean {
-  const secret = process.env.WHOOP_CLIENT_SECRET?.trim()
+  const secret = whoopClientSecret()
   if (!secret || !signature || !timestamp || !/^\d{1,16}$/.test(timestamp)) return false
   const numeric = Number(timestamp)
   const stampMs = numeric < 10_000_000_000 ? numeric * 1000 : numeric
@@ -76,28 +94,82 @@ export function whoopSignatureOk(rawBody: string, signature: string | null, time
   return safeEqual(expected, signature.trim())
 }
 
-type TokenBag = {
-  access_token?: string
-  refresh_token?: string
+export type TokenBag = {
+  access_token: string
+  refresh_token: string | null
   expires_in?: number
   scope?: string
 }
 
-async function tokenRequest(body: URLSearchParams): Promise<TokenBag | null> {
-  const response = await fetch(TOKEN_URL, {
-    method: "POST",
-    headers: { "content-type": "application/x-www-form-urlencoded" },
-    body,
-    cache: "no-store",
-  })
-  if (!response.ok) return null
-  return (await response.json()) as TokenBag
+export type TokenExchange =
+  | { ok: true; tokens: TokenBag }
+  | { ok: false; reason: "token_exchange_failed"; status: number }
+
+function logWhoopHttp(status: number, parsed: unknown, raw: string) {
+  const record = asRecord(parsed)
+  const error = typeof record?.error === "string" ? record.error.replace(/[\r\n]/g, " ").slice(0, 80) : ""
+  const description = typeof record?.error_description === "string" ? record.error_description.replace(/[\r\n]/g, " ").slice(0, 180) : ""
+  if (error || description) {
+    console.error("whoop token", status, error, description)
+    return
+  }
+  const safe = raw.replace(/[A-Za-z0-9_\-.]{16,}/g, "[redacted]").replace(/[\r\n]/g, " ").slice(0, 180)
+  console.error("whoop token", status, safe)
 }
 
-export async function exchangeWhoopCode(code: string, redirectUri: string): Promise<TokenBag | null> {
+async function tokenRequest(body: URLSearchParams, scopeFallback = false): Promise<TokenExchange> {
+  let response: Response
+  try {
+    response = await fetch(TOKEN_URL, {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+      body,
+      cache: "no-store",
+    })
+  } catch (error) {
+    console.error("whoop token", 0, error instanceof Error ? error.message : "network")
+    return { ok: false, reason: "token_exchange_failed", status: 0 }
+  }
+  const raw = await response.text()
+  let parsed: unknown = null
+  try {
+    parsed = raw ? JSON.parse(raw) : null
+  } catch {
+    parsed = null
+  }
+  if (!response.ok) {
+    const record = asRecord(parsed)
+    const rejectedScope = record?.error === "invalid_scope" && body.get("scope")?.includes("offline")
+    if (rejectedScope && !scopeFallback) {
+      console.error("whoop token", response.status, "invalid_scope", "retrying without offline")
+      body.delete("scope")
+      return tokenRequest(body, true)
+    }
+    logWhoopHttp(response.status, parsed, raw)
+    return { ok: false, reason: "token_exchange_failed", status: response.status }
+  }
+  const record = asRecord(parsed)
+  const access = typeof record?.access_token === "string" ? record.access_token : ""
+  if (!access) {
+    logWhoopHttp(response.status, parsed, raw)
+    return { ok: false, reason: "token_exchange_failed", status: response.status }
+  }
+  const refresh = typeof record?.refresh_token === "string" && record.refresh_token ? record.refresh_token : null
+  return {
+    ok: true,
+    tokens: {
+      access_token: access,
+      refresh_token: refresh,
+      expires_in: typeof record?.expires_in === "number" ? record.expires_in : undefined,
+      scope: typeof record?.scope === "string" ? record.scope : undefined,
+    },
+  }
+}
+
+export async function exchangeWhoopCode(code: string, redirectUri: string): Promise<TokenExchange> {
   const clientId = whoopClientId()
-  const clientSecret = process.env.WHOOP_CLIENT_SECRET?.trim()
-  if (!clientId || !clientSecret) return null
+  const clientSecret = whoopClientSecret()
+  if (!clientId || !clientSecret) return { ok: false, reason: "token_exchange_failed", status: 0 }
   const body = new URLSearchParams({
     grant_type: "authorization_code",
     code,
@@ -110,7 +182,7 @@ export async function exchangeWhoopCode(code: string, redirectUri: string): Prom
 
 async function refreshWhoopToken(refreshToken: string): Promise<TokenBag | null> {
   const clientId = whoopClientId()
-  const clientSecret = process.env.WHOOP_CLIENT_SECRET?.trim()
+  const clientSecret = whoopClientSecret()
   if (!clientId || !clientSecret) return null
   const body = new URLSearchParams({
     grant_type: "refresh_token",
@@ -119,14 +191,15 @@ async function refreshWhoopToken(refreshToken: string): Promise<TokenBag | null>
     client_secret: clientSecret,
     scope: "offline",
   })
-  return tokenRequest(body)
+  const result = await tokenRequest(body)
+  return result.ok ? result.tokens : null
 }
 
 type AccountRow = {
   id: string
   whoop_user_id: string
   access_token_enc: string
-  refresh_token_enc: string
+  refresh_token_enc: string | null
   expires_at: string
   scopes: string[] | null
 }
@@ -200,10 +273,11 @@ async function syncWhoopAccountInner(account: AccountRow): Promise<WhoopDailyRow
   const db = getSupabaseAdmin()
   if (!db) return null
   let access = decryptSecret(account.access_token_enc)
-  let refresh = decryptSecret(account.refresh_token_enc)
-  if (!access || !refresh) return null
+  let refresh = account.refresh_token_enc ? decryptSecret(account.refresh_token_enc) : null
+  if (!access) return null
   const expires = Date.parse(account.expires_at)
   if (!Number.isFinite(expires) || expires < Date.now() + 60_000) {
+    if (!refresh) return null
     const next = await refreshWhoopToken(refresh)
     if (!next?.access_token) return null
     access = next.access_token
@@ -218,7 +292,7 @@ async function syncWhoopAccountInner(account: AccountRow): Promise<WhoopDailyRow
         access_token_enc: accessEnc,
         refresh_token_enc: refreshEnc,
         expires_at: new Date(Date.now() + expiresIn * 1000).toISOString(),
-        scopes: (next.scope || WHOOP_SCOPES).split(/\s+/).filter(Boolean),
+        scopes: (next.scope || account.scopes?.join(" ") || WHOOP_SCOPES).split(/\s+/).filter(Boolean),
         updated_at: new Date().toISOString(),
       })
       .eq("id", account.id)
@@ -326,10 +400,10 @@ export async function saveWhoopAccount(tokens: TokenBag): Promise<boolean> {
 
 async function saveWhoopAccountInner(tokens: TokenBag): Promise<boolean> {
   const db = getSupabaseAdmin()
-  if (!db || !tokens.access_token || !tokens.refresh_token) return false
+  if (!db || !tokens.access_token) return false
   const accessEnc = encryptSecret(tokens.access_token)
-  const refreshEnc = encryptSecret(tokens.refresh_token)
-  if (!accessEnc || !refreshEnc) return false
+  const refreshEnc = tokens.refresh_token ? encryptSecret(tokens.refresh_token) : null
+  if (!accessEnc || (tokens.refresh_token && !refreshEnc)) return false
   const profile = asRecord(await whoopGet("/v2/user/profile/basic", tokens.access_token))
   const whoopUserId = profile?.user_id == null ? "primary" : String(profile.user_id)
   const expiresIn = typeof tokens.expires_in === "number" ? tokens.expires_in : 3600
@@ -339,7 +413,7 @@ async function saveWhoopAccountInner(tokens: TokenBag): Promise<boolean> {
       access_token_enc: accessEnc,
       refresh_token_enc: refreshEnc,
       expires_at: new Date(Date.now() + expiresIn * 1000).toISOString(),
-      scopes: (tokens.scope || WHOOP_SCOPES).split(/\s+/).filter(Boolean),
+      scopes: (tokens.scope || WHOOP_SCOPES).split(/\s+/).filter((scope) => scope !== "offline" || Boolean(tokens.refresh_token)),
       updated_at: new Date().toISOString(),
     },
     { onConflict: "whoop_user_id" },
@@ -375,7 +449,7 @@ async function revokeWhoopInner(): Promise<{ configured: boolean; disconnected: 
   if (!account) return { configured: true, disconnected: true }
   const access = decryptSecret(account.access_token_enc)
   const clientId = whoopClientId()
-  const clientSecret = process.env.WHOOP_CLIENT_SECRET?.trim()
+  const clientSecret = whoopClientSecret()
   if (access && clientId && clientSecret) {
     const body = new URLSearchParams({ token: access, client_id: clientId, client_secret: clientSecret })
     await fetch(REVOKE_URL, {

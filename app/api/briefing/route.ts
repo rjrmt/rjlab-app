@@ -60,13 +60,18 @@ export async function POST(request: Request) {
   let saved: "skipped" | "saved" | "error" = "skipped"
   const db = getSupabaseAdmin()
   if (db) {
-    const source = typeof body.source === "string" ? body.source.trim().slice(0, 40) : null
+    const incomingSource = typeof body.source === "string" ? body.source.trim().slice(0, 40) : ""
     try {
+      const day = etDay()
+      const existing = await db.from("briefings").select("payload, source").eq("day", day).maybeSingle()
+      if (existing.error) logCommandError(existing.error.message)
+      const payload = existing.error ? body : mergeBriefingPayload(existing.data?.payload, body)
+      const previousSource = typeof existing.data?.source === "string" ? existing.data.source : null
       const { error } = await db.from("briefings").upsert(
         {
-          day: etDay(),
-          payload: body,
-          source,
+          day,
+          payload,
+          source: incomingSource || previousSource,
           updated_at: new Date().toISOString(),
         },
         { onConflict: "day" },
@@ -86,4 +91,23 @@ export async function POST(request: Request) {
     example: result.state.example,
     saved,
   })
+}
+
+function mergeBriefingPayload(previous: unknown, incoming: BriefingPush): Record<string, unknown> {
+  const prior = previous && typeof previous === "object" && !Array.isArray(previous) ? { ...(previous as Record<string, unknown>) } : {}
+  const next: Record<string, unknown> = { ...prior }
+  for (const [key, value] of Object.entries(incoming)) {
+    if (value === undefined) continue
+    const current = next[key]
+    if (isPlain(value) && isPlain(current)) {
+      next[key] = { ...current, ...value }
+    } else {
+      next[key] = value
+    }
+  }
+  return next
+}
+
+function isPlain(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === "object" && !Array.isArray(value)
 }

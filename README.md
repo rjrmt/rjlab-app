@@ -37,7 +37,7 @@ Copy `.env.example` to `.env.local`. In development, empty command-center secret
 | `SUPABASE_SERVICE_ROLE_KEY` | Server-only key for the `command_center` schema. Never expose it to the client. |
 | `WHOOP_CLIENT_ID` | Whoop OAuth client. When unset, Connect Whoop explains the setup instead of failing. |
 | `WHOOP_CLIENT_SECRET` | Whoop token exchange, refresh, revoke, and webhook signature. |
-| `WHOOP_REDIRECT_URI` | Optional. Defaults to this host's `/api/whoop/callback`. |
+| `WHOOP_REDIRECT_URI` | Optional. Production defaults to `https://www.rjlab.app/api/whoop/callback`. Connect and the callback use the same value. |
 
 ## Public and private
 
@@ -148,6 +148,9 @@ curl -X POST http://127.0.0.1:4317/api/briefing \
 ```
 
 - `source` is `neo`, `ops`, `ace`, or `system`.
+- `notes` is `{ "id"?, "text" }`. New notes are added. An `id` that already exists updates that note. `"replace": ["notes"]` swaps the list.
+- A successful push clears starter feed lines that begin with `Example.`
+- The same day's row in `command_center.briefings` is merged. A partial payload keeps fields it does not send.
 - `headline` is the night-clock line.
 - `message` is appended to the bot feed. `eventId` skips a duplicate.
 - `priorities` merge by `id`. New items are added. `"replace": ["priorities"]` swaps the whole list.

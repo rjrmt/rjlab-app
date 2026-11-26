@@ -42,6 +42,7 @@ export type BriefingPush = {
   savings?: Partial<Savings>
   queue?: Array<{ id?: string; lane?: string; title?: string; when?: string; detail?: string }>
   health?: HealthPush
+  notes?: Array<{ id?: string; text?: string }>
   replace?: string[]
 }
 
@@ -85,7 +86,8 @@ export function applyBriefing(
       push.activations ||
       push.savings ||
       push.queue ||
-      push.health,
+      push.health ||
+      push.notes,
   )
   if (!hasContent) return { ok: false, error: "Nothing to apply" }
 
@@ -164,6 +166,7 @@ export function applyBriefing(
 
   if (push.savings) next.savings = patchSavings(next.savings, push.savings)
   if (push.health) next.health = patchHealth(next.health, push.health)
+  if (push.notes) next.notes = mergeNotes(next.notes, push.notes, replace.has("notes"), now)
 
   const message = clip(push.message, 280)
   if (message) {
@@ -173,6 +176,7 @@ export function applyBriefing(
       next.feed.unshift(entry)
     }
   }
+  if (!next.example) next.feed = next.feed.filter((item) => !item.message.startsWith("Example."))
   next.feed = next.feed.slice(0, 40)
 
   if (!next.headline) next.headline = state.headline
@@ -483,6 +487,36 @@ function metric(value: unknown, min: number, max: number): number | null | undef
 
 function isMoney(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 100_000_000
+}
+
+function mergeNotes(
+  current: CommandState["notes"],
+  incoming: Array<{ id?: string; text?: string }>,
+  replace: boolean,
+  now: Date,
+): CommandState["notes"] {
+  const created = incoming.flatMap((item) => {
+    const text = clip(item.text, 200)
+    const id = clip(item.id, 80)
+    if (!text && !id) return []
+    return [{ id, text }]
+  })
+  if (replace) {
+    return created.flatMap((item) => (item.text ? [{ id: item.id || crypto.randomUUID(), text: item.text, at: now.toISOString() }] : [])).slice(0, 20)
+  }
+  const notes = current.map((item) => ({ ...item }))
+  for (const item of created) {
+    const index = item.id ? notes.findIndex((note) => note.id === item.id) : -1
+    if (index >= 0) {
+      const existing = notes[index]
+      if (!existing) continue
+      if (item.text) notes[index] = { ...existing, text: item.text }
+      continue
+    }
+    if (!item.text) continue
+    notes.unshift({ id: item.id || crypto.randomUUID(), text: item.text, at: now.toISOString() })
+  }
+  return notes.slice(0, 20)
 }
 
 export function clip(value: unknown, max: number): string {
