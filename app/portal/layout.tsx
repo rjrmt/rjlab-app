@@ -5,9 +5,11 @@ import { Suspense, type ReactNode } from "react"
 import { PortalProvider } from "@/components/portal/portal-provider"
 import { PortalShell } from "@/components/portal/portal-shell"
 import { labGames } from "@/lib/games"
+import { SEED_STATE } from "@/lib/seed"
 import { verifySession } from "@/lib/session"
 import { MODE_COOKIE, PRIVACY_COOKIE } from "@/lib/session-token"
 import { getStore } from "@/lib/store"
+import { logCommandError } from "@/lib/supabase"
 import { parseModeChoice } from "@/lib/time"
 
 export const instant = false
@@ -23,7 +25,12 @@ export default function PortalLayout({ children }: { children: ReactNode }) {
 async function PortalGate({ children }: { children: ReactNode }) {
   await connection()
   await verifySession()
-  const state = await getStore().read()
+  const state = await getStore()
+    .read()
+    .catch((error: unknown) => {
+      logCommandError(error)
+      return structuredClone(SEED_STATE)
+    })
   const jar = await cookies()
   return (
     <PortalProvider

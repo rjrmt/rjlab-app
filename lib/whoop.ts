@@ -5,7 +5,7 @@ import { createHmac, randomBytes } from "node:crypto"
 import { etDay } from "@/lib/et"
 import { recoveryZone } from "@/lib/health"
 import { safeEqual } from "@/lib/safe-equal"
-import { getSupabaseAdmin } from "@/lib/supabase"
+import { getSupabaseAdmin, logCommandError } from "@/lib/supabase"
 import { decryptSecret, encryptSecret } from "@/lib/token-box"
 
 export const WHOOP_SCOPES = "read:recovery read:sleep read:cycles read:workout read:body_measurement offline"
@@ -188,6 +188,15 @@ function stageHours(summary: Record<string, unknown> | null, key: string): numbe
 }
 
 export async function syncWhoopAccount(account: AccountRow): Promise<WhoopDailyRow | null> {
+  try {
+    return await syncWhoopAccountInner(account)
+  } catch (error) {
+    logCommandError(error)
+    return null
+  }
+}
+
+async function syncWhoopAccountInner(account: AccountRow): Promise<WhoopDailyRow | null> {
   const db = getSupabaseAdmin()
   if (!db) return null
   let access = decryptSecret(account.access_token_enc)
@@ -257,37 +266,65 @@ export async function syncWhoopAccount(account: AccountRow): Promise<WhoopDailyR
     },
   }
   const { error } = await db.from("whoop_daily").upsert({ ...row, updated_at: new Date().toISOString() }, { onConflict: "day" })
-  if (error) return null
+  if (error) {
+    logCommandError(error.message)
+    return null
+  }
   return row
 }
 
 export async function loadWhoopAccount(): Promise<AccountRow | null> {
   const db = getSupabaseAdmin()
   if (!db) return null
-  const { data, error } = await db
-    .from("whoop_accounts")
-    .select("id, whoop_user_id, access_token_enc, refresh_token_enc, expires_at, scopes")
-    .order("updated_at", { ascending: false })
-    .limit(1)
-    .maybeSingle()
-  if (error || !data) return null
-  return data as AccountRow
+  try {
+    const { data, error } = await db
+      .from("whoop_accounts")
+      .select("id, whoop_user_id, access_token_enc, refresh_token_enc, expires_at, scopes")
+      .order("updated_at", { ascending: false })
+      .limit(1)
+      .maybeSingle()
+    if (error || !data) {
+      if (error) logCommandError(error.message)
+      return null
+    }
+    return data as AccountRow
+  } catch (error) {
+    logCommandError(error)
+    return null
+  }
 }
 
 export async function readLatestWhoopDaily(): Promise<WhoopDailyRow | null> {
   const db = getSupabaseAdmin()
   if (!db) return null
-  const { data, error } = await db
-    .from("whoop_daily")
-    .select("day, recovery_score, recovery_zone, hrv_ms, resting_hr, sleep_perf, sleep_hours, strain, steps, raw, updated_at")
-    .order("day", { ascending: false })
-    .limit(1)
-    .maybeSingle()
-  if (error || !data) return null
-  return coerceDaily(data)
+  try {
+    const { data, error } = await db
+      .from("whoop_daily")
+      .select("day, recovery_score, recovery_zone, hrv_ms, resting_hr, sleep_perf, sleep_hours, strain, steps, raw, updated_at")
+      .order("day", { ascending: false })
+      .limit(1)
+      .maybeSingle()
+    if (error || !data) {
+      if (error) logCommandError(error.message)
+      return null
+    }
+    return coerceDaily(data as Record<string, unknown>)
+  } catch (error) {
+    logCommandError(error)
+    return null
+  }
 }
 
 export async function saveWhoopAccount(tokens: TokenBag): Promise<boolean> {
+  try {
+    return await saveWhoopAccountInner(tokens)
+  } catch (error) {
+    logCommandError(error)
+    return false
+  }
+}
+
+async function saveWhoopAccountInner(tokens: TokenBag): Promise<boolean> {
   const db = getSupabaseAdmin()
   if (!db || !tokens.access_token || !tokens.refresh_token) return false
   const accessEnc = encryptSecret(tokens.access_token)
@@ -307,16 +344,31 @@ export async function saveWhoopAccount(tokens: TokenBag): Promise<boolean> {
     },
     { onConflict: "whoop_user_id" },
   )
+  if (error) logCommandError(error.message)
   return !error
 }
 
 export async function syncLatestWhoop(): Promise<WhoopDailyRow | null> {
-  const account = await loadWhoopAccount()
-  if (!account) return readLatestWhoopDaily()
-  return (await syncWhoopAccount(account)) ?? readLatestWhoopDaily()
+  try {
+    const account = await loadWhoopAccount()
+    if (!account) return readLatestWhoopDaily()
+    return (await syncWhoopAccount(account)) ?? readLatestWhoopDaily()
+  } catch (error) {
+    logCommandError(error)
+    return null
+  }
 }
 
 export async function revokeWhoop(): Promise<{ configured: boolean; disconnected: boolean }> {
+  try {
+    return await revokeWhoopInner()
+  } catch (error) {
+    logCommandError(error)
+    return { configured: true, disconnected: false }
+  }
+}
+
+async function revokeWhoopInner(): Promise<{ configured: boolean; disconnected: boolean }> {
   const db = getSupabaseAdmin()
   if (!db) return { configured: false, disconnected: false }
   const account = await loadWhoopAccount()
@@ -333,7 +385,8 @@ export async function revokeWhoop(): Promise<{ configured: boolean; disconnected
       cache: "no-store",
     }).catch(() => undefined)
   }
-  await db.from("whoop_accounts").delete().eq("id", account.id)
+  const removed = await db.from("whoop_accounts").delete().eq("id", account.id)
+  if (removed.error) logCommandError(removed.error.message)
   return { configured: true, disconnected: true }
 }
 

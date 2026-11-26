@@ -29,6 +29,16 @@ export function getSupabaseAdmin(): CommandClient | null {
     client = null
     return client
   }
-  client = createAdmin(url, key)
+  try {
+    client = createAdmin(url, key)
+  } catch (error) {
+    logCommandError(error)
+    client = null
+  }
   return client
+}
+
+export function logCommandError(error: unknown) {
+  const message = error instanceof Error ? error.message : typeof error === "string" ? error : "command_center query failed"
+  console.error("command_center", message)
 }

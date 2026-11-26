@@ -2,7 +2,7 @@ import { NextResponse } from "next/server"
 
 import { clipText, privateJson } from "@/lib/http"
 import { readRequestSession } from "@/lib/session"
-import { getSupabaseAdmin, supabaseConfigured } from "@/lib/supabase"
+import { getSupabaseAdmin, logCommandError, supabaseConfigured } from "@/lib/supabase"
 
 type RouteContext = { params: Promise<{ slug: string }> }
 
@@ -22,13 +22,21 @@ export async function GET(_request: Request, context: RouteContext) {
   if (!supabaseConfigured()) return NextResponse.json({ ok: true, configured: false, slug, states: [] }, { headers: privateJson })
   const db = getSupabaseAdmin()
   if (!db) return NextResponse.json({ ok: true, configured: false, slug, states: [] }, { headers: privateJson })
-  const { data, error } = await db
-    .from("mini_app_state")
-    .select("state_key, value, updated_at")
-    .eq("app_slug", slug)
-    .order("state_key")
-  if (error) return NextResponse.json({ ok: true, configured: true, slug, states: [] }, { headers: privateJson })
-  return NextResponse.json({ ok: true, configured: true, slug, states: data ?? [] }, { headers: privateJson })
+  try {
+    const { data, error } = await db
+      .from("mini_app_state")
+      .select("state_key, value, updated_at")
+      .eq("app_slug", slug)
+      .order("state_key")
+    if (error) {
+      logCommandError(error.message)
+      return NextResponse.json({ ok: true, configured: true, slug, states: [] }, { headers: privateJson })
+    }
+    return NextResponse.json({ ok: true, configured: true, slug, states: data ?? [] }, { headers: privateJson })
+  } catch (error) {
+    logCommandError(error)
+    return NextResponse.json({ ok: true, configured: true, slug, states: [] }, { headers: privateJson })
+  }
 }
 
 export async function PUT(request: Request, context: RouteContext) {
@@ -45,17 +53,25 @@ export async function PUT(request: Request, context: RouteContext) {
   if (encoded.length > 32_000) return NextResponse.json({ error: "State is too large" }, { status: 400, headers: privateJson })
   const db = getSupabaseAdmin()
   if (!db) return NextResponse.json({ ok: true, configured: false, slug, stateKey }, { headers: privateJson })
-  const { error } = await db.from("mini_app_state").upsert(
-    {
-      app_slug: slug,
-      state_key: stateKey,
-      value: body.value,
-      updated_at: new Date().toISOString(),
-    },
-    { onConflict: "app_slug,state_key" },
-  )
-  if (error) return NextResponse.json({ ok: false, configured: true }, { status: 200, headers: privateJson })
-  return NextResponse.json({ ok: true, configured: true, slug, stateKey }, { headers: privateJson })
+  try {
+    const { error } = await db.from("mini_app_state").upsert(
+      {
+        app_slug: slug,
+        state_key: stateKey,
+        value: body.value,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "app_slug,state_key" },
+    )
+    if (error) {
+      logCommandError(error.message)
+      return NextResponse.json({ ok: false, configured: true }, { status: 200, headers: privateJson })
+    }
+    return NextResponse.json({ ok: true, configured: true, slug, stateKey }, { headers: privateJson })
+  } catch (error) {
+    logCommandError(error)
+    return NextResponse.json({ ok: false, configured: true }, { status: 200, headers: privateJson })
+  }
 }
 
 async function readJson(request: Request): Promise<Record<string, unknown> | null> {

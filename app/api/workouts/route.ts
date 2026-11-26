@@ -5,7 +5,7 @@ import { EXERCISES } from "@/lib/exercises"
 import { clipText, privateJson } from "@/lib/http"
 import { isProgramSlug, resolveSession, type ProgramSlug } from "@/lib/programs"
 import { readRequestSession } from "@/lib/session"
-import { getSupabaseAdmin, supabaseConfigured } from "@/lib/supabase"
+import { getSupabaseAdmin, logCommandError, supabaseConfigured } from "@/lib/supabase"
 import { readLatestWhoopDaily } from "@/lib/whoop"
 
 export async function GET(request: Request) {
@@ -20,7 +20,12 @@ export async function GET(request: Request) {
   const sessionPlan = resolveSession(program, etWeekday(), recovery)
   const db = getSupabaseAdmin()
   if (db) {
-    await db.from("exercises").upsert(EXERCISES, { onConflict: "id" })
+    try {
+      const seeded = await db.from("exercises").upsert(EXERCISES, { onConflict: "id" })
+      if (seeded.error) logCommandError(seeded.error.message)
+    } catch (error) {
+      logCommandError(error)
+    }
   }
   const logs = db ? await logsFor(program) : []
   return NextResponse.json(
@@ -55,40 +60,57 @@ export async function POST(request: Request) {
   if (!db) return NextResponse.json({ ok: true, configured: false, completed }, { headers: privateJson })
   const day = etDay()
   const zone = typeof body.zone === "string" ? body.zone.slice(0, 16) : null
-  const existing = await db
-    .from("workout_logs")
-    .select("id")
-    .eq("day", day)
-    .eq("program_slug", program)
-    .eq("title", title)
-    .order("created_at", { ascending: false })
-    .limit(1)
-    .maybeSingle()
-  const row = {
-    day,
-    program_slug: program,
-    recovery_zone: zone,
-    title,
-    sets,
-    completed,
-    completed_at: completed ? new Date().toISOString() : null,
+  try {
+    const existing = await db
+      .from("workout_logs")
+      .select("id")
+      .eq("day", day)
+      .eq("program_slug", program)
+      .eq("title", title)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle()
+    const row = {
+      day,
+      program_slug: program,
+      recovery_zone: zone,
+      title,
+      sets,
+      completed,
+      completed_at: completed ? new Date().toISOString() : null,
+    }
+    const write = existing.data?.id
+      ? await db.from("workout_logs").update(row).eq("id", existing.data.id).select("id, completed").maybeSingle()
+      : await db.from("workout_logs").insert(row).select("id, completed").maybeSingle()
+    if (write.error) {
+      logCommandError(write.error.message)
+      return NextResponse.json({ ok: false, configured: true }, { status: 200, headers: privateJson })
+    }
+    return NextResponse.json({ ok: true, configured: true, log: write.data }, { headers: privateJson })
+  } catch (error) {
+    logCommandError(error)
+    return NextResponse.json({ ok: false, configured: true }, { status: 200, headers: privateJson })
   }
-  const write = existing.data?.id
-    ? await db.from("workout_logs").update(row).eq("id", existing.data.id).select("id, completed").maybeSingle()
-    : await db.from("workout_logs").insert(row).select("id, completed").maybeSingle()
-  if (write.error) return NextResponse.json({ ok: false, configured: true }, { status: 200, headers: privateJson })
-  return NextResponse.json({ ok: true, configured: true, log: write.data }, { headers: privateJson })
 }
 
 async function logsFor(program: ProgramSlug) {
   const db = getSupabaseAdmin()
   if (!db) return []
-  const { data } = await db
-    .from("workout_logs")
-    .select("id, day, program_slug, recovery_zone, title, sets, completed, completed_at")
-    .eq("day", etDay())
-    .eq("program_slug", program)
-  return data ?? []
+  try {
+    const { data, error } = await db
+      .from("workout_logs")
+      .select("id, day, program_slug, recovery_zone, title, sets, completed, completed_at")
+      .eq("day", etDay())
+      .eq("program_slug", program)
+    if (error) {
+      logCommandError(error.message)
+      return []
+    }
+    return data ?? []
+  } catch (error) {
+    logCommandError(error)
+    return []
+  }
 }
 
 function sanitizeSets(value: unknown, exerciseId: string): { exerciseId: string; reps: string; weight: string; done: boolean }[] {

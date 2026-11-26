@@ -5,7 +5,7 @@ import { privateJson } from "@/lib/http"
 import type { BriefingPush } from "@/lib/mutate"
 import { readRequestSession } from "@/lib/session"
 import { getStore } from "@/lib/store"
-import { getSupabaseAdmin, supabaseConfigured } from "@/lib/supabase"
+import { getSupabaseAdmin, logCommandError, supabaseConfigured } from "@/lib/supabase"
 import { authorizedWebhook, webhookSecret } from "@/lib/webhook-auth"
 
 export async function GET() {
@@ -16,16 +16,22 @@ export async function GET() {
   }
   const db = getSupabaseAdmin()
   if (!db) return NextResponse.json({ ok: true, configured: false, briefing: null }, { headers: privateJson })
-  const { data, error } = await db
-    .from("briefings")
-    .select("id, day, payload, source, updated_at")
-    .order("day", { ascending: false })
-    .limit(1)
-    .maybeSingle()
-  if (error) {
+  try {
+    const { data, error } = await db
+      .from("briefings")
+      .select("id, day, payload, source, updated_at")
+      .order("day", { ascending: false })
+      .limit(1)
+      .maybeSingle()
+    if (error) {
+      logCommandError(error.message)
+      return NextResponse.json({ ok: true, configured: true, briefing: null, saved: false }, { headers: privateJson })
+    }
+    return NextResponse.json({ ok: true, configured: true, briefing: data }, { headers: privateJson })
+  } catch (error) {
+    logCommandError(error)
     return NextResponse.json({ ok: true, configured: true, briefing: null, saved: false }, { headers: privateJson })
   }
-  return NextResponse.json({ ok: true, configured: true, briefing: data }, { headers: privateJson })
 }
 
 export async function POST(request: Request) {
@@ -55,16 +61,22 @@ export async function POST(request: Request) {
   const db = getSupabaseAdmin()
   if (db) {
     const source = typeof body.source === "string" ? body.source.trim().slice(0, 40) : null
-    const { error } = await db.from("briefings").upsert(
-      {
-        day: etDay(),
-        payload: body,
-        source,
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: "day" },
-    )
-    saved = error ? "error" : "saved"
+    try {
+      const { error } = await db.from("briefings").upsert(
+        {
+          day: etDay(),
+          payload: body,
+          source,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: "day" },
+      )
+      if (error) logCommandError(error.message)
+      saved = error ? "error" : "saved"
+    } catch (error) {
+      logCommandError(error)
+      saved = "error"
+    }
   }
 
   return NextResponse.json({

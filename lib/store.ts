@@ -1,17 +1,20 @@
 import "server-only"
 
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises"
+import os from "node:os"
 import path from "node:path"
 
 import { healthOf } from "@/lib/health"
 import { applyAction, applyBriefing, type BriefingPush } from "@/lib/mutate"
 import { SEED_STATE } from "@/lib/seed"
+import { getSupabaseAdmin, logCommandError } from "@/lib/supabase"
 import type { CommandState } from "@/lib/types"
 
 /**
- * Storage seam. `FileStateStore` is the local adapter.
- * Replace `getStore()` with a Supabase implementation that reads and writes
- * one jsonb row. Keep this module server-only. See README.
+ * Board storage. Supabase `command_center.mini_app_state` is the production row.
+ * A local JSON file is only a fallback, and it lives in the OS temp directory.
+ * Vercel skips disk entirely. Nothing here may throw: a read-only filesystem
+ * returns the in-memory board instead of failing the page.
  */
 export interface CommandStore {
   read(): Promise<CommandState>
@@ -20,7 +23,11 @@ export interface CommandStore {
   applyAction(body: unknown): Promise<{ ok: true; state: CommandState } | { ok: false; error: string }>
 }
 
-const dataFile = path.join(process.cwd(), "data", "command-center.json")
+const BOARD_SLUG = "command_center"
+const BOARD_KEY = "board"
+const dataDir = path.join(os.tmpdir(), "rjlab-data")
+const dataFile = path.join(dataDir, "command-center.json")
+const legacyFile = path.join(process.cwd(), "data", "command-center.json")
 
 class FileStateStore implements CommandStore {
   async read(): Promise<CommandState> {
@@ -59,6 +66,7 @@ class FileStateStore implements CommandStore {
 }
 
 let singleton: CommandStore | null = null
+let memory: CommandState | null = null
 
 export function getStore(): CommandStore {
   singleton ??= new FileStateStore()
@@ -76,30 +84,126 @@ function withLock<T>(fn: () => Promise<T>): Promise<T> {
   return run
 }
 
+function diskEnabled(): boolean {
+  return !process.env.VERCEL
+}
+
 async function readUnlocked(): Promise<CommandState> {
   try {
-    const raw = await readFile(dataFile, "utf8")
-    const parsed = JSON.parse(raw) as unknown
-    if (!isState(parsed)) throw new Error("invalid state")
-    const next = withHealth(parsed)
-    if (!parsed.health) await writeUnlocked(next)
-    return next
+    const remote = await readRemote()
+    if (remote) return remember(remote)
+    const disk = await readDisk()
+    if (disk) return remember(disk)
+    if (memory) return structuredClone(memory)
+    const fresh = structuredClone(SEED_STATE)
+    await writeUnlocked(fresh)
+    return remember(fresh)
   } catch (error) {
-    const missing = isNodeError(error) && error.code === "ENOENT"
-    if (!missing) {
-      await rename(dataFile, `${dataFile}.corrupt`).catch(() => undefined)
-    }
-    const seed = structuredClone(SEED_STATE)
-    await writeUnlocked(seed)
-    return seed
+    logCommandError(error)
+    return memory ? structuredClone(memory) : remember(structuredClone(SEED_STATE))
   }
 }
 
 async function writeUnlocked(state: CommandState): Promise<void> {
-  await mkdir(path.dirname(dataFile), { recursive: true })
-  const tmp = `${dataFile}.tmp`
-  await writeFile(tmp, JSON.stringify(state, null, 2), "utf8")
-  await rename(tmp, dataFile)
+  memory = structuredClone(state)
+  try {
+    if (await writeRemote(state)) return
+    await writeDisk(state)
+  } catch (error) {
+    logCommandError(error)
+  }
+}
+
+function remember(state: CommandState): CommandState {
+  memory = state
+  return state
+}
+
+async function readRemote(): Promise<CommandState | null> {
+  const db = getSupabaseAdmin()
+  if (!db) return null
+  try {
+    const { data, error } = await db
+      .from("mini_app_state")
+      .select("value")
+      .eq("app_slug", BOARD_SLUG)
+      .eq("state_key", BOARD_KEY)
+      .maybeSingle()
+    if (error) {
+      logCommandError(error.message)
+      return null
+    }
+    return stateFrom(data?.value)
+  } catch (error) {
+    logCommandError(error)
+    return null
+  }
+}
+
+async function writeRemote(state: CommandState): Promise<boolean> {
+  const db = getSupabaseAdmin()
+  if (!db) return false
+  try {
+    const { error } = await db.from("mini_app_state").upsert(
+      {
+        app_slug: BOARD_SLUG,
+        state_key: BOARD_KEY,
+        value: state,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "app_slug,state_key" },
+    )
+    if (error) {
+      logCommandError(error.message)
+      return false
+    }
+    return true
+  } catch (error) {
+    logCommandError(error)
+    return false
+  }
+}
+
+async function readDisk(): Promise<CommandState | null> {
+  if (!diskEnabled()) return null
+  return (await readJsonFile(dataFile)) ?? (await readJsonFile(legacyFile))
+}
+
+async function readJsonFile(file: string): Promise<CommandState | null> {
+  try {
+    const raw = await readFile(file, "utf8")
+    const parsed = JSON.parse(raw) as unknown
+    const state = stateFrom(parsed)
+    if (!state) {
+      await rename(file, `${file}.corrupt`).catch(() => undefined)
+      return null
+    }
+    return state
+  } catch (error) {
+    if (!(isNodeError(error) && (error.code === "ENOENT" || error.code === "ENOTDIR" || error.code === "EACCES" || error.code === "EROFS"))) {
+      logCommandError(error)
+    }
+    return null
+  }
+}
+
+async function writeDisk(state: CommandState): Promise<void> {
+  if (!diskEnabled()) return
+  try {
+    await mkdir(dataDir, { recursive: true })
+    const tmp = `${dataFile}.${process.pid}.tmp`
+    await writeFile(tmp, JSON.stringify(state, null, 2), "utf8")
+    await rename(tmp, dataFile)
+  } catch (error) {
+    logCommandError(error)
+  }
+}
+
+function stateFrom(value: unknown): CommandState | null {
+  if (!isState(value)) return null
+  const health = healthOf(value.health)
+  if (health === value.health) return value
+  return { ...value, health }
 }
 
 function isState(value: unknown): value is CommandState {
@@ -118,12 +222,6 @@ function isState(value: unknown): value is CommandState {
     typeof state.savings?.goal === "number" &&
     typeof state.savings?.current === "number"
   )
-}
-
-function withHealth(state: CommandState): CommandState {
-  const health = healthOf(state.health)
-  if (health === state.health) return state
-  return { ...state, health }
 }
 
 function isNodeError(error: unknown): error is NodeJS.ErrnoException {

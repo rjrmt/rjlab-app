@@ -114,7 +114,9 @@ Laly Live ships with Play (`/play`), TV Board (`/tv`), and Host Console (`/host`
 
 ## Board storage
 
-`lib/store.ts` writes `data/command-center.json` (gitignored). The first read copies the labeled starter board from `lib/seed.ts`. Check-offs, notes, priorities, and pinned games go through `GET` and `POST /api/state` with the session cookie.
+The board is a JSON document. In production it is the `command_center.mini_app_state` row `app_slug = command_center`, `state_key = board`. That row is written with the service role. Check-offs, notes, priorities, and pinned games go through `GET` and `POST /api/state` with the session cookie.
+
+If Supabase is not configured, or a query fails, the desk keeps an in-memory copy and still renders the starter board from `lib/seed.ts`. Off Vercel, that fallback may also be written to `path.join(os.tmpdir(), "rjlab-data", "command-center.json")`. Vercel skips disk writes. The app never creates `data/` under the deployment directory.
 
 `POST /api/state` actions:
 
@@ -161,7 +163,7 @@ Activation `status` is `active`, `watch`, `hold`, `clear`, or `shipped`. `kind` 
 
 `lib/supabase.ts` is server-only. `getSupabaseAdmin()` uses `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` against the `command_center` schema. The key never reaches the browser. Expose `command_center` on the Supabase Data API, or these routes stay on their local fallback.
 
-The board itself still lives in `data/command-center.json`. Supabase holds briefings, quick captures, saved stories, workout logs, exercise metadata, Whoop tokens, Whoop days, and mini-app JSON.
+Supabase is the production store for the board, briefings, quick captures, saved stories, workout logs, exercise metadata, Whoop tokens, Whoop days, and mini-app JSON. A database error is logged and the route returns its empty or starter default.
 
 | Route | Auth | Table |
 | --- | --- | --- |
