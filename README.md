@@ -33,6 +33,11 @@ Copy `.env.example` to `.env.local`. In development, empty command-center secret
 | `LALY_LIVE_PLAY_PATH` | Default `/play`. |
 | `LALY_LIVE_TV_PATH` | Default `/tv`. |
 | `LALY_LIVE_HOST_PATH` | Default `/host`. |
+| `SUPABASE_URL` | Server-only project URL. When unset, captures, the reading list, workouts, and Whoop storage stay on this browser. |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server-only key for the `command_center` schema. Never expose it to the client. |
+| `WHOOP_CLIENT_ID` | Whoop OAuth client. When unset, Connect Whoop explains the setup instead of failing. |
+| `WHOOP_CLIENT_SECRET` | Whoop token exchange, refresh, revoke, and webhook signature. |
+| `WHOOP_REDIRECT_URI` | Optional. Defaults to this host's `/api/whoop/callback`. |
 
 ## Public and private
 
@@ -47,7 +52,7 @@ If the weather feed is down, the card says so. The clocks stay up.
 
 Private routes check a signed HttpOnly `SameSite=Lax` cookie named `rj_cc_session`:
 
-- `proxy.ts` redirects `/portal` and every `/portal/*` route to `/login` and rejects `/api/state` and `/api/news` with 401. In Next.js 16 this file is the network boundary that used to be called middleware.
+- `proxy.ts` redirects `/portal` and every `/portal/*` route to `/login` and rejects private APIs with 401. `POST /api/briefing` stays on the webhook secret. `POST /api/whoop/webhook` stays on the Whoop signature. In Next.js 16 this file is the network boundary that used to be called middleware.
 - The portal layout, `/api/state`, and `/api/news` verify the same cookie again before reading private data.
 
 Private pages:
@@ -84,6 +89,8 @@ Fullscreen is the button next to Privacy. In Microsoft Edge on the Surface: inst
 `/portal/news` reads public RSS inside the desk. Sections are Local, US, and World, with an All view. Feeds live in `lib/news-feeds.ts`. `GET /api/news` caches them in memory for 15 minutes. `?refresh=1` fetches again. A quiet feed is reported and skipped. It does not blank the paper.
 
 Opening a story shows the RSS excerpt, then `GET /api/news/article?url=...` pulls a plain-text reader view. That route only fetches a URL already present in the current edition, and it refuses private hosts, link-local addresses, and non-HTTP ports.
+
+Save to Reading List writes `command_center.newspaper_saved` through `GET`, `POST`, and `DELETE /api/news/saved`. The Saved tab lists those stories. Until the service role key is set, the list stays in this browser.
 
 ## Games
 
@@ -146,16 +153,31 @@ curl -X POST http://127.0.0.1:4317/api/briefing \
 - `savings` patches `current`, `goal`, `targetLabel`, and `note`. The summer 2027 goal starts at `$30,000` in the starter data.
 - `health` patches recovery, sleep hours, sleep performance, respiratory rate, sleep stages, HRV, resting heart rate, strain (0–21), steps, and the workout list (`muscle`, `reps`, `sets`). A health payload marks the tile as synced. Until then the board shows starter numbers labeled `Sample · Ready for Apple Health / Whoop sync`.
 - A successful push clears the starter-data flag. Health stays marked sample until a `health` object arrives.
-- The response is `{ ok, revision, updatedAt }`. It does not echo the board. The portal polls `/api/state` about every 15 seconds.
+- The response is `{ ok, revision, updatedAt, saved }`. `saved` is `skipped` until Supabase is configured, then `saved` or `error`. A database miss does not fail the webhook. It does not echo the board. The portal polls `/api/state` about every 15 seconds.
 
 Activation `status` is `active`, `watch`, `hold`, `clear`, or `shipped`. `kind` is `activation`, `deadline`, or `shipment`. Queue `lane` is `workshop` or `date`.
 
-## Supabase later
+## Command center database
 
-The file adapter and the PIN gate are the seams. Neither has to change the UI.
+`lib/supabase.ts` is server-only. `getSupabaseAdmin()` uses `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` against the `command_center` schema. The key never reaches the browser. Expose `command_center` on the Supabase Data API, or these routes stay on their local fallback.
 
-**Storage.** Add a `command_center_state` table with `id text primary key default 'board'`, `document jsonb not null`, and `updated_at timestamptz`. Implement `CommandStore` beside `FileStateStore` in `lib/store.ts`, and switch `getStore()` when `SUPABASE_URL` and a secret key are present. Keep the service key on the server. The portal keeps talking to `/api/state`.
+The board itself still lives in `data/command-center.json`. Supabase holds briefings, quick captures, saved stories, workout logs, exercise metadata, Whoop tokens, Whoop days, and mini-app JSON.
 
-**Auth.** `getCommandAuth()` in `lib/auth.ts` returns `EnvPinAuth`. Replace that with a provider that calls Supabase Auth, then keep issuing `rj_cc_session` from `lib/session-token.ts`, or point `readRequestSession()` at the Supabase server client. `proxy.ts`, `/portal`, and `/api/state` all go through that check.
+| Route | Auth | Table |
+| --- | --- | --- |
+| `GET` / `POST /api/briefing` | PIN on GET, webhook secret on POST | `briefings` |
+| `GET` / `POST` / `PATCH` / `DELETE /api/captures` | PIN | `quick_captures` |
+| `GET` / `POST` / `DELETE /api/news/saved` | PIN | `newspaper_saved` |
+| `GET` / `POST /api/workouts` | PIN | `workout_logs`, `exercises` |
+| `GET` / `PUT /api/mini-apps/[slug]` | PIN | `mini_app_state` |
+| `GET /api/whoop/connect` | PIN | sets an 8-character state cookie, then redirects to Whoop |
+| `GET /api/whoop/callback` | PIN | `whoop_accounts`, then `whoop_daily` |
+| `GET` / `POST /api/whoop/sync` | PIN | `whoop_daily` |
+| `POST /api/whoop/webhook` | `X-WHOOP-Signature` | `whoop_daily` |
+| `POST /api/whoop/disconnect` | PIN | deletes `whoop_accounts` |
 
-Do not import `lib/store.ts` or a Supabase service client from `/` or `/api/public/*`.
+Whoop tokens are AES-256-GCM, keyed by a SHA-256 of `COMMAND_CENTER_SESSION_SECRET`. If `WHOOP_CLIENT_ID` is missing, Connect Whoop redirects to `/portal/health?whoop=setup` instead of erroring. If the service role key is missing, captures, the reading list, and workout checks stay in this browser and the pages still render.
+
+Workout programs are 3-Day Full Body (Monday, Wednesday, Friday), 4-Day Upper/Lower PHUL (Monday, Tuesday, Thursday, Friday), and 30-Min Minimalist every day. Other days stay light. Volume follows the Whoop zone when a real day exists: green 67–100 keeps the sets, yellow 34–66 drops one, red 0–33 keeps a light pair. Movement text is a curated Unlicense subset of `yuhonas/free-exercise-db`.
+
+Do not import `lib/store.ts`, `lib/supabase.ts`, or `lib/whoop.ts` from `/` or `/api/public/*`.

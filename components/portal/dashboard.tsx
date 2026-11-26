@@ -7,6 +7,7 @@ import { ArrowUpRight } from "lucide-react"
 
 import { HudFrame, PrivateVeil } from "@/components/hud-frame"
 import { NewsPreview } from "@/components/portal/newspaper"
+import { QuickCapture } from "@/components/portal/quick-capture"
 import { SoundtrackShelf } from "@/components/portal/soundtrack-shelf"
 import { usePortal } from "@/components/portal/portal-provider"
 import { RecoveryRing } from "@/components/portal/recovery-ring"
@@ -107,6 +108,7 @@ export function Dashboard() {
             </PrivateVeil>
           </HudFrame>
           <CaptureBar />
+          <QuickCapture />
         </div>
       </Section>
 

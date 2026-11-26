@@ -1,29 +1,71 @@
 "use client"
 
-import { useState, type ReactNode } from "react"
+import { useEffect, useState, type ReactNode } from "react"
 
 import { PrivateVeil } from "@/components/hud-frame"
 import { usePortal } from "@/components/portal/portal-provider"
 import { RecoveryRing } from "@/components/portal/recovery-ring"
+import { TrainingBoard } from "@/components/portal/training-board"
 import { Button } from "@/components/ui/button"
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog"
-import { HEALTH_SAMPLE_LABEL, ZONE_PLAN, healthOf, sessionPlan } from "@/lib/health"
+import { HEALTH_SAMPLE_LABEL, ZONE_PLAN, healthOf, recoveryZone } from "@/lib/health"
 import type { SleepStages } from "@/lib/types"
-import { cn } from "@/lib/utils"
 
-export function HealthBoard() {
+type WhoopDaily = {
+  day: string
+  recovery_score: number | null
+  hrv_ms: number | null
+  resting_hr: number | null
+  sleep_perf: number | null
+  sleep_hours: number | null
+  strain: number | null
+  raw: { respiratoryRate?: number | null; sleepStages?: SleepStages | null } | null
+}
+
+export function HealthBoard({ whoopNotice }: { whoopNotice?: string }) {
   const portal = usePortal()
   const health = healthOf(portal.state.health)
-  const plan = sessionPlan(health)
-  const zone = ZONE_PLAN[plan.zone]
-  const [connect, setConnect] = useState(false)
-  const stages = health.sleepStages
+  const [whoop, setWhoop] = useState<{ configured: boolean; whoop: boolean; connected: boolean; daily: WhoopDaily | null } | null>(null)
+  const [busy, setBusy] = useState(false)
+
+  useEffect(() => {
+    let cancel = false
+    fetch("/api/whoop/sync", { cache: "no-store" })
+      .then(async (response) => (response.ok ? response.json() : null))
+      .then((body) => {
+        if (!cancel && body) setWhoop(body)
+      })
+      .catch(() => undefined)
+    return () => {
+      cancel = true
+    }
+  }, [])
+
+  const daily = whoop?.daily && whoop.daily.recovery_score != null ? whoop.daily : null
+  const recovery = daily ? daily.recovery_score : health.recovery
+  const strain = daily ? daily.strain : health.strain
+  const sleepPerformance = daily ? daily.sleep_perf : health.sleepPerformance
+  const hrv = daily ? daily.hrv_ms : health.hrv
+  const resting = daily ? daily.resting_hr : health.restingHr
+  const sleepHours = daily ? daily.sleep_hours : health.sleepHours
+  const respiratory = daily?.raw?.respiratoryRate ?? health.respiratoryRate
+  const stages = daily?.raw?.sleepStages ?? health.sleepStages
+  const zone = ZONE_PLAN[recoveryZone(recovery)]
+  const live = Boolean(daily)
+
+  async function syncWhoop() {
+    setBusy(true)
+    const response = await fetch("/api/whoop/sync", { method: "POST" })
+    const body = (await response.json().catch(() => null)) as typeof whoop
+    if (body) setWhoop(body)
+    setBusy(false)
+  }
+
+  async function disconnectWhoop() {
+    setBusy(true)
+    await fetch("/api/whoop/disconnect", { method: "POST" })
+    setWhoop((current) => (current ? { ...current, connected: false, daily: null } : current))
+    setBusy(false)
+  }
 
   return (
     <div className="whoop-stage mx-auto grid max-w-5xl gap-8 rounded-[32px] px-4 py-6 sm:px-8 sm:py-8">
@@ -34,23 +76,44 @@ export function HealthBoard() {
         </div>
         <div className="flex flex-col items-start gap-2 sm:items-end">
           <span className="inline-flex h-8 items-center rounded-full bg-white/8 px-3 text-[11px] font-semibold tracking-[0.14em] text-[#D4D4D8] uppercase">
-            {health.sample ? "Sample mode" : "Synced"}
+            {live ? `Whoop · ${daily?.day}` : health.sample ? "Sample mode" : "Synced"}
           </span>
-          {health.sample ? (
-            <Button type="button" variant="outline" className="h-11 rounded-full px-4" onClick={() => setConnect(true)}>
-              Connect Whoop
-            </Button>
-          ) : (
-            <p className="text-[13px] text-[#A1A1AA]">Whoop numbers on this desk</p>
-          )}
+          <div className="flex flex-wrap gap-2">
+            {whoop?.connected ? (
+              <>
+                <Button type="button" variant="outline" className="h-11 rounded-full px-4" disabled={busy} onClick={() => void syncWhoop()}>
+                  Sync now
+                </Button>
+                <Button type="button" variant="ghost" className="h-11 rounded-full px-4" disabled={busy} onClick={() => void disconnectWhoop()}>
+                  Disconnect
+                </Button>
+              </>
+            ) : (
+              <Button nativeButton={false} variant="outline" className="h-11 rounded-full px-4" render={<a href="/api/whoop/connect" />}>
+                Connect Whoop
+              </Button>
+            )}
+          </div>
         </div>
       </header>
 
-      {health.sample ? (
+      {whoopNotice === "setup" ? (
+        <p className="rounded-2xl bg-white/6 px-4 py-3 text-[15px] leading-6 text-[#D4D4D8]">
+          Whoop is not configured yet. Add WHOOP_CLIENT_ID and WHOOP_CLIENT_SECRET, then connect.
+        </p>
+      ) : null}
+      {whoopNotice === "connected" ? (
+        <p className="rounded-2xl bg-[#00E38C]/12 px-4 py-3 text-[15px] leading-6 text-[#B8F5D8]">Whoop is connected.</p>
+      ) : null}
+      {whoopNotice === "error" ? (
+        <p className="rounded-2xl bg-[#FF4D4D]/12 px-4 py-3 text-[15px] leading-6 text-[#FFD0D0]">
+          Whoop did not connect. Check the redirect URL, the client secret, and the database key.
+        </p>
+      ) : null}
+      {!live && health.sample ? (
         <p className="rounded-2xl bg-[#FFE14A]/12 px-4 py-3 text-[15px] leading-6 text-[#FFE9A0]">{HEALTH_SAMPLE_LABEL}</p>
-      ) : (
-        <p className="text-[15px] text-[#A1A1AA]">{health.note || "Synced from the briefing webhook."}</p>
-      )}
+      ) : null}
+      {!live && !health.sample ? <p className="text-[15px] text-[#A1A1AA]">{health.note || "Synced from the briefing webhook."}</p> : null}
 
       <PrivateVeil on={portal.privacy}>
         <div className="grid grid-cols-3 gap-2 sm:gap-6">
@@ -58,8 +121,8 @@ export function HealthBoard() {
             label="Recovery"
             ring={
               <RecoveryRing
-                value={health.recovery}
-                display={health.recovery == null ? "—" : `${Math.round(health.recovery)}%`}
+                value={recovery}
+                display={recovery == null ? "—" : `${Math.round(recovery)}%`}
                 className="h-auto w-full"
               />
             }
@@ -69,10 +132,10 @@ export function HealthBoard() {
             label="Strain"
             ring={
               <RecoveryRing
-                value={health.strain}
+                value={strain}
                 max={21}
                 color="#0093FF"
-                display={health.strain == null ? "—" : health.strain.toFixed(1)}
+                display={strain == null ? "—" : strain.toFixed(1)}
                 label="Strain"
                 className="h-auto w-full"
               />
@@ -83,9 +146,9 @@ export function HealthBoard() {
             label="Sleep Performance"
             ring={
               <RecoveryRing
-                value={health.sleepPerformance}
+                value={sleepPerformance}
                 color="#C9D6FF"
-                display={health.sleepPerformance == null ? "—" : `${Math.round(health.sleepPerformance)}%`}
+                display={sleepPerformance == null ? "—" : `${Math.round(sleepPerformance)}%`}
                 label="Sleep performance"
                 className="h-auto w-full"
               />
@@ -99,85 +162,15 @@ export function HealthBoard() {
         <h2 className="text-[11px] font-semibold tracking-[0.18em] text-[#A1A1AA] uppercase">Breakdown</h2>
         <PrivateVeil on={portal.privacy}>
           <div className="mt-3 grid gap-3 sm:grid-cols-3">
-            <Vital label="HRV" value={health.hrv == null ? "—" : `${Math.round(health.hrv)}`} unit="ms" />
-            <Vital label="RHR" value={health.restingHr == null ? "—" : `${Math.round(health.restingHr)}`} unit="bpm" />
-            <Vital
-              label="Respiratory Rate"
-              value={health.respiratoryRate == null ? "—" : health.respiratoryRate.toFixed(1)}
-              unit="rpm"
-            />
+            <Vital label="HRV" value={hrv == null ? "—" : `${Math.round(hrv)}`} unit="ms" />
+            <Vital label="RHR" value={resting == null ? "—" : `${Math.round(resting)}`} unit="bpm" />
+            <Vital label="Respiratory Rate" value={respiratory == null ? "—" : respiratory.toFixed(1)} unit="rpm" />
           </div>
-          <SleepStagesBar stages={stages} hours={health.sleepHours} />
+          <SleepStagesBar stages={stages} hours={sleepHours} />
         </PrivateVeil>
       </section>
 
-      <section className="glass-card rounded-[28px] bg-[#101012] p-5 sm:p-6" aria-label="Adaptive workout program">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <p className="text-[11px] font-semibold tracking-[0.18em] text-[#A1A1AA] uppercase">Adaptive Workout Program</p>
-            <h2 className="mt-2 text-[22px] font-semibold tracking-[-0.03em]" style={{ color: zone.tone }}>
-              {zone.title}
-            </h2>
-            <p className="mt-1 max-w-xl text-[15px] leading-6 text-[#D4D4D8]">{zone.note}</p>
-          </div>
-          <p className="text-[13px] text-[#A1A1AA]">{health.sample ? "Follows the recovery zone" : "Synced session"}</p>
-        </div>
-        <ul className="mt-5 grid gap-3">
-          {plan.exercises.map((item) => {
-            const doneCount = item.sets.filter(Boolean).length
-            return (
-              <li key={item.id} className="rounded-[22px] bg-white/4 p-4">
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <h3 className={cn("text-[17px] font-semibold tracking-[-0.02em]", item.done && "text-white/55 line-through")}>
-                    {item.title}
-                  </h3>
-                  <p className="nums text-[15px] text-[#F5F5F7]">
-                    {item.sets.length} × {item.reps || "—"}
-                  </p>
-                </div>
-                <p className="mt-1 text-[11px] font-semibold tracking-[0.16em] text-[#A1A1AA] uppercase">
-                  {item.muscle || "General"}
-                  {item.detail ? ` · ${item.detail}` : ""}
-                </p>
-                <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label={`${item.title} sets`}>
-                  {item.sets.map((done, index) => (
-                    <button
-                      key={`${item.id}-${index}`}
-                      type="button"
-                      aria-pressed={done}
-                      aria-label={`${item.title} set ${index + 1} of ${item.sets.length}`}
-                      className={cn(
-                        "grid size-11 place-items-center rounded-full text-[15px] font-semibold",
-                        done ? "bg-[#F5F5F7] text-[#121214]" : "bg-white/8 text-[#F5F5F7] ring-1 ring-white/15",
-                      )}
-                      onClick={() => void portal.mutate({ action: "toggle-set", id: item.id, index })}
-                    >
-                      {index + 1}
-                    </button>
-                  ))}
-                  <span className="self-center pl-1 text-[13px] text-[#A1A1AA]">
-                    {doneCount}/{item.sets.length}
-                  </span>
-                </div>
-              </li>
-            )
-          })}
-        </ul>
-      </section>
-
-      <Dialog open={connect} onOpenChange={setConnect}>
-        <DialogContent className="bg-[#121214] sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle className="text-[22px] tracking-[-0.03em]">Connect Whoop</DialogTitle>
-            <DialogDescription className="text-[15px] leading-6 text-[#D4D4D8]">
-              Whoop is not linked. The rings on this page are a labeled sample. Send a health object to the briefing webhook and the sample badge clears.
-            </DialogDescription>
-          </DialogHeader>
-          <Button type="button" className="h-11 rounded-full" onClick={() => setConnect(false)}>
-            Keep sample mode
-          </Button>
-        </DialogContent>
-      </Dialog>
+      <TrainingBoard recovery={recovery} />
     </div>
   )
 }

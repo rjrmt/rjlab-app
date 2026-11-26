@@ -12,12 +12,31 @@ export function proxy(request: NextRequest) {
   const token = request.cookies.get(SESSION_COOKIE)?.value
   const authed = Boolean(readSessionToken(token))
 
-  if (
+  if (path === "/api/whoop/webhook" || (path === "/api/briefing" && request.method !== "GET")) {
+    return NextResponse.next()
+  }
+
+  if (path === "/api/whoop/callback" && !authed) {
+    return NextResponse.redirect(new URL("/login?next=/portal/health", request.url))
+  }
+
+  const pinApi =
     path === "/api/state" ||
     path.startsWith("/api/state/") ||
     path === "/api/news" ||
-    path.startsWith("/api/news/")
-  ) {
+    path.startsWith("/api/news/") ||
+    path === "/api/briefing" ||
+    path === "/api/captures" ||
+    path.startsWith("/api/captures/") ||
+    path === "/api/workouts" ||
+    path.startsWith("/api/workouts/") ||
+    path.startsWith("/api/mini-apps/") ||
+    path === "/api/whoop/connect" ||
+    path === "/api/whoop/callback" ||
+    path === "/api/whoop/sync" ||
+    path === "/api/whoop/disconnect"
+
+  if (pinApi) {
     if (!authed) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
@@ -44,5 +63,20 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/portal", "/portal/:path*", "/login", "/api/state", "/api/state/:path*", "/api/news", "/api/news/:path*"],
+  matcher: [
+    "/portal",
+    "/portal/:path*",
+    "/login",
+    "/api/state",
+    "/api/state/:path*",
+    "/api/news",
+    "/api/news/:path*",
+    "/api/briefing",
+    "/api/captures",
+    "/api/captures/:path*",
+    "/api/workouts",
+    "/api/workouts/:path*",
+    "/api/mini-apps/:path*",
+    "/api/whoop/:path*",
+  ],
 }

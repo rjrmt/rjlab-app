@@ -17,17 +17,30 @@ import { NEWS_SECTIONS, type NewsSectionId } from "@/lib/news-feeds"
 import type { NewsArticle, NewsPaper, NewsStory } from "@/lib/news-types"
 import { cn } from "@/lib/utils"
 
-type Filter = "all" | NewsSectionId
+type Filter = "all" | NewsSectionId | "saved"
 
 const FILTERS: { id: Filter; label: string }[] = [
   { id: "all", label: "All" },
   { id: "local", label: "Local" },
   { id: "us", label: "US" },
   { id: "world", label: "World" },
+  { id: "saved", label: "Saved" },
 ]
+
+type SavedRow = {
+  id: string
+  url: string
+  title: string
+  source: string | null
+  section: string | null
+  excerpt: string | null
+  image_url: string | null
+  published_at: string | null
+}
 
 export function Newspaper() {
   const { paper, error, loading, refresh } = usePaper()
+  const reading = useReadingList()
   const [filter, setFilter] = useState<Filter>("all")
   const [story, setStory] = useState<NewsStory | null>(null)
 
@@ -80,24 +93,33 @@ export function Newspaper() {
       {error && !paper ? <p className="text-[15px] text-[#FFE9A0]">The wire is quiet. Refresh to try the desks again.</p> : null}
       {paper && !paper.ok ? <p className="text-[15px] text-[#FFE9A0]">No stories came back. Refresh in a moment.</p> : null}
 
-      {lead ? (
-        <button type="button" className="grid overflow-hidden rounded-[28px] text-left ring-1 ring-white/12 lg:grid-cols-2" onClick={() => setStory(lead)}>
-          <StoryMedia story={lead} className="min-h-[240px] lg:min-h-[460px]" priority />
-          <span className="flex flex-col justify-end gap-3 bg-[#141210] p-6 sm:p-8">
-            <span className="text-[11px] font-semibold tracking-[0.18em] text-[#A1A1AA] uppercase">
-              Lead cover · {labelFor(lead.section)}
-            </span>
-            <span className="font-news text-[32px] leading-[1.12] tracking-[-0.03em] text-[#F6F1EA] sm:text-[40px]">{lead.title}</span>
-            {lead.excerpt ? <span className="line-clamp-4 text-[17px] leading-7 text-[#D4D4D8]">{lead.excerpt}</span> : null}
-            <span className="text-[13px] text-[#A1A1AA]">
-              {lead.source}
-              {lead.publishedAt ? ` · ${formatWhen(lead.publishedAt)} ET` : ""}
-            </span>
-          </span>
-        </button>
+      {filter === "saved" ? (
+        <SavedList rows={reading.rows} onOpen={(row) => setStory(savedStory(row))} onRemove={(row) => void reading.remove(row.url)} />
       ) : null}
 
-      <div className={cn("grid gap-10", filter === "all" && "lg:grid-cols-3")}>
+      {filter !== "saved" && lead ? (
+        <div className="relative grid overflow-hidden rounded-[28px] text-left ring-1 ring-white/12 lg:grid-cols-2">
+          <button type="button" className="grid text-left lg:col-span-2 lg:grid-cols-2" onClick={() => setStory(lead)}>
+            <StoryMedia story={lead} className="min-h-[240px] lg:min-h-[460px]" priority />
+            <span className="flex flex-col justify-end gap-3 bg-[#141210] p-6 pb-20 sm:p-8">
+              <span className="text-[11px] font-semibold tracking-[0.18em] text-[#A1A1AA] uppercase">
+                Lead cover · {labelFor(lead.section)}
+              </span>
+              <span className="font-news text-[32px] leading-[1.12] tracking-[-0.03em] text-[#F6F1EA] sm:text-[40px]">{lead.title}</span>
+              {lead.excerpt ? <span className="line-clamp-4 text-[17px] leading-7 text-[#D4D4D8]">{lead.excerpt}</span> : null}
+              <span className="text-[13px] text-[#A1A1AA]">
+                {lead.source}
+                {lead.publishedAt ? ` · ${formatWhen(lead.publishedAt)} ET` : ""}
+              </span>
+            </span>
+          </button>
+          <div className="absolute bottom-6 left-6 z-10 sm:left-auto sm:right-8">
+            <Bookmark on={reading.has(lead.url)} onClick={() => void reading.toggle(lead)} />
+          </div>
+        </div>
+      ) : null}
+
+      {filter === "saved" ? null : <div className={cn("grid gap-10", filter === "all" && "lg:grid-cols-3")}>
         {columns.map((section) => (
           <section key={section.id} aria-label={section.label}>
             <div className="border-t-2 border-white/80 pt-3">
@@ -110,26 +132,29 @@ export function Newspaper() {
               <ol className="mt-4 grid gap-4">
                 {section.stories.map((item) => (
                   <li key={item.id}>
-                    <button type="button" className="grid w-full grid-cols-[96px_1fr] gap-3 text-left" onClick={() => setStory(item)}>
-                      <StoryMedia story={item} className="h-[72px] w-24 rounded-xl" />
-                      <span>
-                        <span className="text-[12px] text-[#A1A1AA]">
-                          {item.source}
-                          {item.publishedAt ? ` · ${formatWhen(item.publishedAt)} ET` : ""}
+                    <div className="grid grid-cols-[96px_1fr_auto] items-center gap-3">
+                      <button type="button" className="col-span-2 grid grid-cols-[96px_1fr] gap-3 text-left" onClick={() => setStory(item)}>
+                        <StoryMedia story={item} className="h-[72px] w-24 rounded-xl" />
+                        <span>
+                          <span className="text-[12px] text-[#A1A1AA]">
+                            {item.source}
+                            {item.publishedAt ? ` · ${formatWhen(item.publishedAt)} ET` : ""}
+                          </span>
+                          <span className="font-news mt-1 block text-[18px] leading-6 tracking-[-0.02em] text-[#F6F1EA]">{item.title}</span>
                         </span>
-                        <span className="font-news mt-1 block text-[18px] leading-6 tracking-[-0.02em] text-[#F6F1EA]">{item.title}</span>
-                      </span>
-                    </button>
+                      </button>
+                      <Bookmark on={reading.has(item.url)} onClick={() => void reading.toggle(item)} compact />
+                    </div>
                   </li>
                 ))}
               </ol>
             )}
           </section>
         ))}
-      </div>
+      </div>}
 
-      {paper ? <FeedNotes feeds={paper.feeds} /> : null}
-      <Reader story={story} onClose={() => setStory(null)} />
+      {paper && filter !== "saved" ? <FeedNotes feeds={paper.feeds} /> : null}
+      <Reader story={story} saved={story ? reading.has(story.url) : false} onSave={() => { if (story) void reading.toggle(story) }} onClose={() => setStory(null)} />
     </div>
   )
 }
@@ -193,17 +218,27 @@ function StoryMedia({ story, className, priority = false }: { story: NewsStory; 
   )
 }
 
-function Reader({ story, onClose }: { story: NewsStory | null; onClose: () => void }) {
+function Reader({
+  story,
+  saved,
+  onSave,
+  onClose,
+}: {
+  story: NewsStory | null
+  saved: boolean
+  onSave: () => void
+  onClose: () => void
+}) {
   return (
     <Dialog open={story !== null} onOpenChange={(open) => { if (!open) onClose() }}>
       <DialogContent className="max-h-[min(92dvh,920px)] overflow-y-auto bg-[#0c0b0a] p-0 sm:max-w-3xl [&_[data-slot=dialog-close]]:bg-black/55 [&_[data-slot=dialog-close]]:text-white">
-        {story ? <ReaderBody key={story.id} story={story} /> : null}
+        {story ? <ReaderBody key={story.id} story={story} saved={saved} onSave={onSave} /> : null}
       </DialogContent>
     </Dialog>
   )
 }
 
-function ReaderBody({ story }: { story: NewsStory }) {
+function ReaderBody({ story, saved, onSave }: { story: NewsStory; saved: boolean; onSave: () => void }) {
   const [article, setArticle] = useState<NewsArticle | null>(null)
   const [reading, setReading] = useState(true)
 
@@ -255,6 +290,7 @@ function ReaderBody({ story }: { story: NewsStory }) {
           <DialogDescription className="font-news text-[18px] leading-7 text-[#D4D4D8]">
             {story.excerpt || "No excerpt in the feed."}
           </DialogDescription>
+          <Bookmark on={saved} onClick={onSave} />
         </DialogHeader>
         {reading ? <p className="text-[13px] tracking-[0.12em] text-[#A1A1AA] uppercase">Setting type</p> : null}
         {article && article.paragraphs.length > 0 ? (
@@ -381,4 +417,148 @@ function formatWhen(iso: string): string {
     hour: "numeric",
     minute: "2-digit",
   }).format(new Date(iso))
+}
+
+const SAVED_KEY = "rj-cc-saved-news"
+
+function Bookmark({ on, onClick, compact = false }: { on: boolean; onClick: () => void; compact?: boolean }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={on}
+      aria-label={on ? "Remove from reading list" : "Save to Reading List"}
+      className={cn("h-11 rounded-full px-4 text-[13px] font-semibold", on ? "bg-[#F5F5F7] text-[#121214]" : "bg-white/8 text-[#F5F5F7]")}
+      onClick={(event) => {
+        event.stopPropagation()
+        onClick()
+      }}
+    >
+      {compact ? (on ? "Saved" : "Save") : on ? "Saved" : "Save to Reading List"}
+    </button>
+  )
+}
+
+function SavedList({ rows, onOpen, onRemove }: { rows: SavedRow[]; onOpen: (row: SavedRow) => void; onRemove: (row: SavedRow) => void }) {
+  if (rows.length === 0) return <p className="text-[15px] text-[#A1A1AA]">Nothing saved yet. Bookmark a story and it stays here.</p>
+  return (
+    <ol className="grid gap-4">
+      {rows.map((row) => (
+        <li key={row.url} className="grid items-center gap-3 rounded-[22px] bg-white/4 p-3 sm:grid-cols-[1fr_auto]">
+          <button type="button" className="text-left" onClick={() => onOpen(row)}>
+            <span className="text-[12px] text-[#A1A1AA]">{row.source || "Saved"}</span>
+            <span className="font-news mt-1 block text-[20px] leading-6 text-[#F6F1EA]">{row.title}</span>
+          </button>
+          <Bookmark on onClick={() => onRemove(row)} compact />
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+function savedStory(row: SavedRow): NewsStory {
+  const section: NewsSectionId = row.section === "local" || row.section === "us" || row.section === "world" ? row.section : "world"
+  return {
+    id: row.id,
+    section,
+    source: row.source || "Saved",
+    title: row.title,
+    url: row.url,
+    publishedAt: row.published_at,
+    excerpt: row.excerpt || "",
+    image: row.image_url,
+  }
+}
+
+function useReadingList() {
+  const [rows, setRows] = useState<SavedRow[]>([])
+  const [configured, setConfigured] = useState<boolean | null>(null)
+
+  useEffect(() => {
+    let cancel = false
+    fetch("/api/news/saved", { cache: "no-store" })
+      .then(async (response) => (response.ok ? response.json() : null))
+      .then((body: { configured?: boolean; stories?: SavedRow[] } | null) => {
+        if (cancel || !body) return
+        const remote = body.configured === true
+        setConfigured(remote)
+        setRows(remote ? body.stories ?? [] : readSaved())
+      })
+      .catch(() => {
+        if (!cancel) {
+          setConfigured(false)
+          setRows(readSaved())
+        }
+      })
+    return () => {
+      cancel = true
+    }
+  }, [])
+
+  async function toggle(story: NewsStory) {
+    if (rows.some((row) => row.url === story.url)) {
+      await remove(story.url)
+      return
+    }
+    const row = rowFromStory(story)
+    if (configured === false) {
+      const next = [row, ...rows].slice(0, 60)
+      writeSaved(next)
+      setRows(next)
+      return
+    }
+    const response = await fetch("/api/news/saved", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        url: story.url,
+        title: story.title,
+        source: story.source,
+        section: story.section,
+        excerpt: story.excerpt,
+        image: story.image,
+        publishedAt: story.publishedAt,
+      }),
+    })
+    const body = (await response.json().catch(() => null)) as { story?: SavedRow } | null
+    if (body?.story) setRows((current) => [body.story as SavedRow, ...current.filter((item) => item.url !== story.url)])
+    else setRows((current) => [row, ...current])
+  }
+
+  async function remove(url: string) {
+    setRows((current) => {
+      const next = current.filter((row) => row.url !== url)
+      if (configured === false) writeSaved(next)
+      return next
+    })
+    if (configured === false) return
+    await fetch(`/api/news/saved?url=${encodeURIComponent(url)}`, { method: "DELETE" })
+  }
+
+  return { rows, toggle, remove, has: (url: string) => rows.some((row) => row.url === url) }
+}
+
+function rowFromStory(story: NewsStory): SavedRow {
+  return {
+    id: story.id,
+    url: story.url,
+    title: story.title,
+    source: story.source,
+    section: story.section,
+    excerpt: story.excerpt,
+    image_url: story.image,
+    published_at: story.publishedAt,
+  }
+}
+
+function readSaved(): SavedRow[] {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(SAVED_KEY) || "[]") as SavedRow[]
+    return Array.isArray(parsed) ? parsed : []
+  } catch {
+    return []
+  }
+}
+
+function writeSaved(rows: SavedRow[]) {
+  localStorage.setItem(SAVED_KEY, JSON.stringify(rows.slice(0, 60)))
 }

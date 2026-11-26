@@ -9,6 +9,12 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 }
 
-export default function HealthPage() {
-  return <HealthBoard />
+export default async function HealthPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ whoop?: string | string[] }>
+}) {
+  const params = await searchParams
+  const whoop = Array.isArray(params.whoop) ? params.whoop[0] : params.whoop
+  return <HealthBoard whoopNotice={whoop} />
 }
