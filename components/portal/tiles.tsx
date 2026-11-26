@@ -15,11 +15,11 @@ const money = new Intl.NumberFormat("en-US", {
 })
 
 const STATUS_CLASS: Record<WatchStatus, string> = {
-  active: "border-cyan-300/40 text-cyan-100",
+  active: "border-white/15 text-white/70",
   watch: "border-amber-300/40 text-amber-100",
   hold: "border-rose-300/40 text-rose-100",
   clear: "border-emerald-300/40 text-emerald-100",
-  shipped: "border-white/20 text-cyan-50/70",
+  shipped: "border-white/20 text-white/65",
 }
 
 export function PriorityBoard({
@@ -39,9 +39,9 @@ export function PriorityBoard({
           <Kicker>Today</Kicker>
           <h2 className="text-sm font-medium">Briefing priorities</h2>
         </div>
-        <span className="font-mono text-[10px] tracking-[0.16em] text-cyan-100/50">{open} OPEN</span>
+        <span className="font-mono text-[10px] tracking-[0.16em] text-white/45">{open} OPEN</span>
       </div>
-      {items.length === 0 ? <p className="mt-3 text-sm text-cyan-50/60">Nothing queued.</p> : null}
+      {items.length === 0 ? <p className="mt-3 text-sm text-white/55">Nothing queued.</p> : null}
       <ul className="mt-3 grid gap-2">
         {items.map((item) => (
           <li key={item.id} className="flex gap-2 border border-white/8 bg-black/20 p-2">
@@ -56,9 +56,9 @@ export function PriorityBoard({
               <Check />
             </Button>
             <PrivateVeil on={privacy && item.sensitive}>
-              <p className={cn("text-sm leading-5", item.done && "text-cyan-50/45 line-through")}>{item.title}</p>
-              {item.detail ? <p className="text-xs text-cyan-50/55">{item.detail}</p> : null}
-              <p className="mt-1 font-mono text-[10px] tracking-[0.16em] text-cyan-100/40 uppercase">{item.source}</p>
+              <p className={cn("text-sm leading-5", item.done && "text-white/40 line-through")}>{item.title}</p>
+              {item.detail ? <p className="text-xs text-white/50">{item.detail}</p> : null}
+              <p className="mt-1 font-mono text-[10px] tracking-[0.16em] text-white/35 uppercase">{item.source}</p>
             </PrivateVeil>
           </li>
         ))}
@@ -72,14 +72,14 @@ export function ScheduleBoard({ items }: { items: ScheduleBlock[] }) {
     <HudFrame className="p-5 sm:p-6">
       <Kicker>Timeline</Kicker>
       <h2 className="text-sm font-medium">Today&apos;s schedule</h2>
-      {items.length === 0 ? <p className="mt-3 text-sm text-cyan-50/60">No blocks on the timeline.</p> : null}
+      {items.length === 0 ? <p className="mt-3 text-sm text-white/55">No blocks on the timeline.</p> : null}
       <ol className="mt-3 grid gap-3">
         {items.map((item) => (
           <li key={item.id} className="grid grid-cols-[4.2rem_1fr] gap-2">
             <span className="font-mono text-xs text-amber-200/90">{item.time}</span>
             <span>
               <span className="block text-sm">{item.title}</span>
-              {item.place ? <span className="text-xs text-cyan-50/50">{item.place}</span> : null}
+              {item.place ? <span className="text-xs text-white/45">{item.place}</span> : null}
             </span>
           </li>
         ))}
@@ -105,7 +105,7 @@ export function WeatherBanner({
       {weather?.ok ? (
         <p className="mt-2 text-sm">
           <span className="font-mono text-2xl tabular-nums">{Math.round(weather.tempF ?? 0)}°</span>
-          <span className="ml-2 text-cyan-50/75">{weather.summary}</span>
+          <span className="ml-2 text-white/70">{weather.summary}</span>
         </p>
       ) : (
         <p className="mt-2 text-sm text-amber-100/80">Fort Lauderdale weather is quiet.</p>
@@ -116,7 +116,7 @@ export function WeatherBanner({
           <span className="mt-1 block">{alert.headline}</span>
         </p>
       ) : (
-        <p className="mt-2 text-xs text-cyan-50/55">No active NWS alert on the Fort Lauderdale point.</p>
+        <p className="mt-2 text-xs text-white/50">No active NWS alert on the Fort Lauderdale point.</p>
       )}
     </HudFrame>
   )
@@ -128,7 +128,7 @@ export function LalyTile({ items, privacy }: { items: Activation[]; privacy: boo
       <Kicker tone="amber">Client board</Kicker>
       <h2 className="text-sm font-medium">Laly Ops & Watches</h2>
       <PrivateVeil on={privacy}>
-        {items.length === 0 ? <p className="mt-3 text-sm text-cyan-50/60">No active watches.</p> : null}
+        {items.length === 0 ? <p className="mt-3 text-sm text-white/55">No active watches.</p> : null}
         <ul className="mt-3 grid gap-2">
           {items.map((item) => (
             <li key={item.id} className="border border-white/8 p-2">
@@ -138,10 +138,10 @@ export function LalyTile({ items, privacy }: { items: Activation[]; privacy: boo
                   {item.status}
                 </span>
               </div>
-              <p className="mt-1 text-xs text-cyan-50/60">
+              <p className="mt-1 text-xs text-white/55">
                 {item.kind} · {item.deadline || "No deadline"}
               </p>
-              {item.detail ? <p className="mt-1 text-xs text-cyan-50/50">{item.detail}</p> : null}
+              {item.detail ? <p className="mt-1 text-xs text-white/45">{item.detail}</p> : null}
             </li>
           ))}
         </ul>
@@ -180,9 +180,9 @@ export function SavingsTile({ savings, privacy }: { savings: Savings; privacy: b
           </svg>
           <div>
             <p className="font-mono text-xl tabular-nums">{money.format(savings.current)}</p>
-            <p className="text-xs text-cyan-50/60">of {money.format(savings.goal)}</p>
+            <p className="text-xs text-white/55">of {money.format(savings.goal)}</p>
             <p className="mt-1 text-sm">{savings.targetLabel}</p>
-            <p className="text-xs text-cyan-50/50">{savings.note}</p>
+            <p className="text-xs text-white/45">{savings.note}</p>
           </div>
         </div>
       </PrivateVeil>
@@ -199,27 +199,27 @@ export function LabTile({ items }: { items: QueueItem[] }) {
       <h2 className="text-sm font-medium">Lab & Date Night</h2>
       <div className="mt-3 grid gap-3">
         <div>
-          <p className="font-mono text-[10px] tracking-[0.18em] text-cyan-100/50">NEXT WORKSHOP</p>
+          <p className="font-mono text-[10px] tracking-[0.18em] text-white/45">NEXT WORKSHOP</p>
           {workshop ? (
             <>
               <p className="text-sm">{workshop.title}</p>
-              <p className="text-xs text-cyan-50/55">
+              <p className="text-xs text-white/50">
                 {workshop.when}
                 {workshop.detail ? ` · ${workshop.detail}` : ""}
               </p>
             </>
           ) : (
-            <p className="text-sm text-cyan-50/60">No build queued.</p>
+            <p className="text-sm text-white/55">No build queued.</p>
           )}
         </div>
         <div>
           <p className="font-mono text-[10px] tracking-[0.18em] text-amber-100/70">SOUTH FLORIDA QUEUE</p>
-          {dates.length === 0 ? <p className="text-sm text-cyan-50/60">Date night queue is empty.</p> : null}
+          {dates.length === 0 ? <p className="text-sm text-white/55">Date night queue is empty.</p> : null}
           <ul className="mt-1 grid gap-1">
             {dates.map((item) => (
               <li key={item.id} className="text-sm">
                 {item.title}
-                <span className="ml-2 text-xs text-cyan-50/50">{item.when}</span>
+                <span className="ml-2 text-xs text-white/45">{item.when}</span>
               </li>
             ))}
           </ul>
@@ -241,14 +241,14 @@ export function NightClock({
   headline: string
 }) {
   return (
-    <div className="flex flex-1 flex-col items-center justify-center px-6 text-center">
-      <p className="font-mono text-[11px] tracking-[0.42em] text-[#f0c2b4]/70">FORT LAUDERDALE · ET</p>
-      <p className="mt-4 font-mono text-[clamp(4.5rem,16vw,10.5rem)] leading-none text-[#ffb4a2] tabular-nums">{time}</p>
-      <p className="mt-4 font-mono text-sm tracking-[0.22em] text-[#f0c2b4]/65">
+    <div className="flex min-h-[70dvh] flex-col items-center justify-center px-6 text-center">
+      <p className="text-sm text-[#f0c2b4]/70">Fort Lauderdale · ET</p>
+      <p className="nums mt-4 text-[clamp(4.5rem,16vw,8rem)] leading-none font-semibold text-[#ffb4a2]">{time}</p>
+      <p className="mt-4 text-sm text-[#f0c2b4]/65">
         {day} · UTC {utc}
       </p>
-      <p className="mt-10 max-w-md text-sm text-[#f0c2b4]/80">Sleep at 11:00 PM. This board stays dim until 5:00 AM.</p>
-      <p className="mt-6 max-w-xl font-mono text-xs tracking-wide text-[#ffb4a2]/85">Tomorrow&apos;s lead · {headline}</p>
+      <p className="mt-10 max-w-md text-sm text-[#f0c2b4]/80">Sleep at 11:00 PM. This desk stays dim until 5:00 AM.</p>
+      <p className="mt-6 max-w-xl text-sm text-[#ffb4a2]/85">Tomorrow · {headline}</p>
     </div>
   )
 }

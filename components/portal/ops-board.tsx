@@ -3,14 +3,12 @@
 import { ActionPad } from "@/components/portal/action-pad"
 import { usePortal } from "@/components/portal/portal-provider"
 import { LalyTile, PriorityBoard, ScheduleBoard, WeatherBanner } from "@/components/portal/tiles"
-import { SpatialStage } from "@/components/spatial/flow-deck"
 
 export function OpsBoard() {
   const portal = usePortal()
   const { state, privacy, weather, pulse, sync, mutate, refresh } = portal
 
   return (
-    <SpatialStage>
       <div className="mx-auto grid max-w-6xl gap-4 lg:grid-cols-12">
         <div className="lg:col-span-7">
           <PriorityBoard
@@ -41,6 +39,5 @@ export function OpsBoard() {
           />
         </div>
       </div>
-    </SpatialStage>
   )
 }

@@ -40,8 +40,8 @@ async function PortalGate({ children }: { children: ReactNode }) {
 
 function PortalFallback() {
   return (
-    <div className="telemetry-grid grid min-h-dvh place-items-center">
-      <p className="font-mono text-xs tracking-[0.32em] text-cyan-100/70">CHECKING SESSION</p>
+    <div className="apple-canvas grid min-h-dvh place-items-center">
+      <p className="text-sm text-white/50">Opening your desk</p>
     </div>
   )
 }

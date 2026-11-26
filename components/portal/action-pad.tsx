@@ -52,7 +52,7 @@ export function ActionPad({
             {notes.map((note) => (
               <li key={note.id} className="flex items-start justify-between gap-2 text-sm">
                 <span>{note.text}</span>
-                <button type="button" className="font-mono text-[10px] text-cyan-100/50" onClick={() => void onRemoveNote(note.id)}>
+                <button type="button" className="font-mono text-[10px] text-white/45" onClick={() => void onRemoveNote(note.id)}>
                   Clear
                 </button>
               </li>
@@ -60,10 +60,10 @@ export function ActionPad({
           </ul>
         ) : null}
         <ul className="mt-3 grid gap-2">
-          {feed.length === 0 ? <li className="text-sm text-cyan-50/55">Waiting for Neo, Ops, and Ace.</li> : null}
+          {feed.length === 0 ? <li className="text-sm text-white/50">Waiting for Neo, Ops, and Ace.</li> : null}
           {feed.slice(0, 6).map((item) => (
             <li key={item.id} className="border-b border-white/6 pb-2">
-              <p className="font-mono text-[10px] tracking-[0.16em] text-cyan-200/70 uppercase">{item.bot}</p>
+              <p className="font-mono text-[10px] tracking-[0.16em] text-[#FFB347] uppercase">{item.bot}</p>
               <p className="text-sm leading-5">{item.message}</p>
             </li>
           ))}

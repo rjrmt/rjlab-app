@@ -50,38 +50,38 @@
 
 :root,
 .dark {
-  --background: #07090f;
-  --foreground: #e8eef4;
-  --card: #0d111a;
-  --card-foreground: #e7eef2;
-  --popover: #101820;
-  --popover-foreground: #e7eef2;
-  --primary: #8eecff;
-  --primary-foreground: #041318;
-  --secondary: #16202b;
-  --secondary-foreground: #e7eef2;
-  --muted: #121922;
-  --muted-foreground: #8ea0ad;
-  --accent: #16202b;
-  --accent-foreground: #e7eef2;
-  --destructive: #ff6b4a;
-  --border: rgba(126, 235, 255, 0.18);
-  --input: rgba(126, 235, 255, 0.22);
-  --ring: #7eebff;
-  --chart-1: #7eebff;
-  --chart-2: #f0b429;
-  --chart-3: #ff6b4a;
-  --chart-4: #8ea0ad;
-  --chart-5: #123246;
-  --radius: 0.9rem;
-  --sidebar: #0c121a;
-  --sidebar-foreground: #e7eef2;
-  --sidebar-primary: #8eecff;
-  --sidebar-primary-foreground: #041318;
-  --sidebar-accent: #16202b;
-  --sidebar-accent-foreground: #e7eef2;
-  --sidebar-border: rgba(126, 235, 255, 0.18);
-  --sidebar-ring: #7eebff;
+  --background: #0b0b0f;
+  --foreground: #f6f1ea;
+  --card: #16161c;
+  --card-foreground: #f6f1ea;
+  --popover: #16161c;
+  --popover-foreground: #f6f1ea;
+  --primary: #f4ede4;
+  --primary-foreground: #121218;
+  --secondary: #1c1c24;
+  --secondary-foreground: #f6f1ea;
+  --muted: #1c1c24;
+  --muted-foreground: #b7aea4;
+  --accent: #24222c;
+  --accent-foreground: #f6f1ea;
+  --destructive: #ff6b6b;
+  --border: rgba(255, 255, 255, 0.1);
+  --input: rgba(255, 255, 255, 0.14);
+  --ring: #ffb347;
+  --chart-1: #ffb347;
+  --chart-2: #ff6b6b;
+  --chart-3: #2dd4bf;
+  --chart-4: #e056fd;
+  --chart-5: #f4ede4;
+  --radius: 1.15rem;
+  --sidebar: #121218;
+  --sidebar-foreground: #f6f1ea;
+  --sidebar-primary: #f4ede4;
+  --sidebar-primary-foreground: #121218;
+  --sidebar-accent: #24222c;
+  --sidebar-accent-foreground: #f6f1ea;
+  --sidebar-border: rgba(255, 255, 255, 0.1);
+  --sidebar-ring: #ffb347;
 }
 
 @layer base {
@@ -89,8 +89,8 @@
     @apply border-border outline-ring/50;
   }
   html {
-    @apply font-sans;
     color-scheme: dark;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", var(--font-geist-sans), sans-serif;
   }
   body {
     @apply bg-background text-foreground;
@@ -103,33 +103,29 @@
   }
 }
 
+.apple-canvas,
 .telemetry-grid {
-  background-color: #07090f;
-  background-image:
-    linear-gradient(rgba(166, 216, 255, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(166, 216, 255, 0.035) 1px, transparent 1px),
-    radial-gradient(ellipse at 20% -10%, rgba(62, 224, 160, 0.05), transparent 42%),
-    radial-gradient(ellipse at 80% 0%, rgba(94, 231, 255, 0.08), transparent 46%);
-  background-size: 56px 56px, 56px 56px, 100% 100%, 100% 100%;
+  background:
+    radial-gradient(880px 420px at 8% -12%, rgba(224, 86, 253, 0.16), transparent 58%),
+    radial-gradient(720px 380px at 100% -8%, rgba(255, 107, 107, 0.14), transparent 52%),
+    radial-gradient(640px 320px at 78% 110%, rgba(45, 212, 191, 0.08), transparent 50%),
+    #0b0b0f;
 }
 
+.widget,
 .glass-panel {
-  border: 1px solid rgba(214, 236, 255, 0.16);
-  background:
-    linear-gradient(180deg, rgba(22, 30, 42, 0.78), rgba(10, 14, 22, 0.86));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 24px 60px rgba(0, 0, 0, 0.28);
-  backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.045);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(28px);
 }
 
 .dock-bar {
-  border: 1px solid rgba(214, 236, 255, 0.16);
-  background: rgba(8, 12, 18, 0.78);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.1),
-    0 16px 40px rgba(0, 0, 0, 0.35);
-  backdrop-filter: blur(22px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(18, 18, 24, 0.72);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 16px 40px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(28px);
 }
 
 .ticker-track {
@@ -166,28 +162,31 @@
 }
 
 .cc-root[data-display="night"] {
-  background:
-    radial-gradient(ellipse at center, #2a0d0d 0%, #140707 52%, #070303 100%);
-  color: #f3c7bc;
+  background: #12080c;
+  color: #f6d5cb;
 }
 
-.cc-root[data-display="night"] .cc-chrome {
-  border-color: rgba(255, 140, 110, 0.18);
-  background: rgba(20, 6, 6, 0.72);
+.cc-root[data-display="night"] .cc-chrome,
+.cc-root[data-display="night"] .dock-bar {
+  border-color: rgba(255, 180, 160, 0.14);
+  background: rgba(28, 12, 16, 0.8);
 }
 
-.cc-root[data-display="morning"] .cc-chrome {
-  box-shadow: inset 0 -1px 0 rgba(240, 180, 41, 0.25);
+.cc-root[data-display="night"] .widget,
+.cc-root[data-display="night"] .glass-panel {
+  background: rgba(40, 16, 20, 0.55);
+  border-color: rgba(255, 180, 160, 0.12);
 }
 
 [data-slot="dialog-overlay"] {
-  background: rgba(2, 6, 10, 0.72);
+  background: rgba(8, 8, 12, 0.62);
 }
 
 [data-slot="dialog-content"] {
-  border: 1px solid rgba(126, 235, 255, 0.2);
-  background: #0d141c;
-  color: #e7eef2;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(22, 22, 28, 0.92);
+  color: #f6f1ea;
+  backdrop-filter: blur(28px);
 }
 
 .globe-scene {

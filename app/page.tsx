@@ -6,7 +6,7 @@ import { publicGames } from "@/lib/games"
 
 export default function HomePage() {
   return (
-    <Suspense fallback={<div className="telemetry-grid min-h-dvh" />}>
+    <Suspense fallback={<div className="apple-canvas min-h-dvh" />}>
       <HomeBody />
     </Suspense>
   )

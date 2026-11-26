@@ -43,7 +43,7 @@ Public routes never import the board store:
 - `/api/public/weather` (Open-Meteo, no key)
 - `/api/public/pulse` (USGS M4.5+ and the NWS point alert for Fort Lauderdale)
 
-If a feed is down, the card says so. The clocks and the map stay up.
+If the weather feed is down, the card says so. The clocks stay up.
 
 Private routes check a signed HttpOnly `SameSite=Lax` cookie named `rj_cc_session`:
 
@@ -52,11 +52,14 @@ Private routes check a signed HttpOnly `SameSite=Lax` cookie named `rj_cc_sessio
 
 Private pages:
 
-- `/portal` overview, with a flowable 3D stack of the paper, briefing, ops, savings, and launch
+- `/portal` categorized bento: today, health, lifestyle, the paper, savings, and games
+- `/portal/health` recovery, sleep, HRV, strain, steps, and today's workout
+- `/portal/lifestyle` meal picks and Fort Lauderdale date-night suggestions
 - `/portal/news` the in-app newspaper: Local, US, and World
 - `/portal/ops` Laly watches, priorities, schedule, and the bot feed
 - `/portal/lab` savings toward $30,000, workshop queue, and date night
 - `/portal/games` Laly Live launcher and pinned games
+- `/portal/more` the iPhone list for ops, lab, and games
 
 The cookie lasts 30 days so the Surface can stay unlocked. Log out from the portal header.
 
@@ -72,7 +75,7 @@ America/New_York, with a manual override that sticks in the `rj_cc_mode` cookie:
 
 ## Privacy
 
-The Privacy control, or the `P` key, blurs savings, Laly ops, sensitive priorities, notes, the bot feed, and games pinned on this board. Public game launches stay visible. The choice is stored in `rj_cc_privacy`.
+The Privacy control, or the `P` key, blurs savings, Laly ops, sensitive priorities, recovery numbers, notes, the bot feed, and games pinned on this board. Public game launches stay visible. The choice is stored in `rj_cc_privacy`.
 
 Fullscreen is the button next to Privacy. In Microsoft Edge on the Surface: install the app from the manifest (standalone display), open the portal, then use that button or Edge kiosk / assigned access.
 
@@ -114,6 +117,7 @@ Laly Live ships with Play (`/play`), TV Board (`/tv`), and Host Console (`/host`
 - `{ "action": "remove-note", "id": "..." }`
 - `{ "action": "add-game", "title": "...", "href": "https://...", "note": "" }`
 - `{ "action": "remove-game", "id": "..." }`
+- `{ "action": "toggle-workout", "id": "..." }`
 
 ## Briefing webhook
 
@@ -140,7 +144,8 @@ curl -X POST http://127.0.0.1:4317/api/briefing \
 - `priorities` merge by `id`. New items are added. `"replace": ["priorities"]` swaps the whole list.
 - `schedule`, `activations`, and `queue` replace that section when present.
 - `savings` patches `current`, `goal`, `targetLabel`, and `note`. The summer 2027 goal starts at `$30,000` in the starter data.
-- A successful push clears the starter-data flag.
+- `health` patches recovery, sleep, HRV, resting heart rate, strain, steps, and the workout list. A health payload marks the tile as synced. Until then the board shows starter numbers labeled `Sample · Ready for Apple Health / Whoop sync`.
+- A successful push clears the starter-data flag. Health stays marked sample until a `health` object arrives.
 - The response is `{ ok, revision, updatedAt }`. It does not echo the board. The portal polls `/api/state` about every 15 seconds.
 
 Activation `status` is `active`, `watch`, `hold`, `clear`, or `shipped`. `kind` is `activation`, `deadline`, or `shipment`. Queue `lane` is `workshop` or `date`.

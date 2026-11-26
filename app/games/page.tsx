@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function GamesPage() {
   return (
-    <Suspense fallback={<div className="telemetry-grid min-h-dvh" />}>
+    <Suspense fallback={<div className="apple-canvas min-h-dvh" />}>
       <GamesBody />
     </Suspense>
   )

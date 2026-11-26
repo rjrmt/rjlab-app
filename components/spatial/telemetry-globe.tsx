@@ -106,7 +106,7 @@ export function TelemetryGlobe({ quakes }: { quakes: Quake[] }) {
             />
             {GLOBE_LAND.map(([lat, lon], index) => (
               <Anchor key={`land-${index}`} lat={lat} lon={lon} radius={radius}>
-                <span className="block size-[3px] rounded-full bg-cyan-100/80" />
+                <span className="block size-[3px] rounded-full bg-white/60" />
               </Anchor>
             ))}
             {quakes.slice(0, 8).map((quake) => (
@@ -119,7 +119,7 @@ export function TelemetryGlobe({ quakes }: { quakes: Quake[] }) {
             ))}
             <Anchor lat={FORT_LAUDERDALE.lat} lon={FORT_LAUDERDALE.lon} radius={radius}>
               <span className="relative block size-3 rounded-full bg-amber-300 shadow-[0_0_16px_#f0b429]">
-                <span className="absolute -top-4 left-4 font-mono text-[11px] tracking-[0.16em] whitespace-nowrap text-cyan-50">
+                <span className="absolute -top-4 left-4 font-mono text-[11px] tracking-[0.16em] whitespace-nowrap text-white/70">
                   FLL
                 </span>
               </span>
@@ -135,7 +135,7 @@ export function TelemetryGlobe({ quakes }: { quakes: Quake[] }) {
           boxShadow: "inset 0 0 0 1px rgba(214,236,255,0.3), 0 0 48px rgba(94,231,255,0.14)",
         }}
       />
-      <p className="pointer-events-none absolute bottom-1 left-1/2 -translate-x-1/2 font-mono text-[10px] tracking-[0.22em] text-cyan-100/55">
+      <p className="pointer-events-none absolute bottom-1 left-1/2 -translate-x-1/2 font-mono text-[10px] tracking-[0.22em] text-white/50">
         {reduce ? "FORT LAUDERDALE" : "DRAG TO ORBIT"}
       </p>
     </div>

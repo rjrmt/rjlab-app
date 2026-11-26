@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     default: "RJ Lab Command Center",
     template: "%s · RJ Lab",
   },
-  description: "Public telemetry for RJ Lab in Fort Lauderdale, and the private command center for the bedroom Surface.",
+  description: "RJ Lab in Fort Lauderdale. A calm desk for the day, and a private portal behind the lock.",
   applicationName: "RJ Lab Command Center",
   manifest: "/manifest.json",
   appleWebApp: {
@@ -37,7 +37,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: "RJ Lab Command Center",
-    description: "Fort Lauderdale telemetry, weather, and the lab arcade.",
+    description: "Fort Lauderdale time, weather, games, and the private RJ portal.",
     url: "https://rjlab.app",
     siteName: "RJ Lab",
     type: "website",
@@ -45,7 +45,7 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#07090f",
+  themeColor: "#0B0B0F",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",

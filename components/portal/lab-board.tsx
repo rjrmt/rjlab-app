@@ -3,14 +3,12 @@
 import { ActionPad } from "@/components/portal/action-pad"
 import { usePortal } from "@/components/portal/portal-provider"
 import { LabTile, SavingsTile } from "@/components/portal/tiles"
-import { SpatialStage } from "@/components/spatial/flow-deck"
 
 export function LabBoard() {
   const portal = usePortal()
   const { state, privacy, sync, mutate, refresh } = portal
 
   return (
-    <SpatialStage>
       <div className="mx-auto grid max-w-6xl gap-4 lg:grid-cols-12">
         <div className="lg:col-span-6">
           <SavingsTile savings={state.savings} privacy={privacy} />
@@ -31,6 +29,5 @@ export function LabBoard() {
           />
         </div>
       </div>
-    </SpatialStage>
   )
 }

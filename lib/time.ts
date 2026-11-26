@@ -49,7 +49,35 @@ export function formatDay(date: Date, timeZone: string): string {
 }
 
 export const MODE_LABEL: Record<DisplayMode, string> = {
-  morning: "Morning Briefing",
-  ops: "Active Ops",
-  night: "Night Clock",
+  morning: "Morning",
+  ops: "Day",
+  night: "Night",
+}
+
+export const US_ZONES = [
+  { id: "et", label: "ET", city: "Fort Lauderdale", zone: "America/New_York" },
+  { id: "ct", label: "CT", city: "Chicago", zone: "America/Chicago" },
+  { id: "mt", label: "MT", city: "Denver", zone: "America/Denver" },
+  { id: "pt", label: "PT", city: "Los Angeles", zone: "America/Los_Angeles" },
+] as const
+
+export function greetingFor(date: Date): string {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/New_York",
+    hour: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(date)
+  let hour = Number(parts.find((part) => part.type === "hour")?.value ?? "0")
+  if (hour === 24) hour = 0
+  if (hour < 12) return "Good morning"
+  if (hour < 17) return "Good afternoon"
+  return "Good evening"
+}
+
+export function formatZoneClock(date: Date, timeZone: string): string {
+  return new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(date)
 }

@@ -55,14 +55,14 @@ export function LoginScreen({ hint }: { hint: string }) {
   }
 
   return (
-    <div className="telemetry-grid grid min-h-dvh place-items-center px-4 py-10">
+    <div className="apple-canvas grid min-h-dvh place-items-center px-4 py-10">
       <HudFrame className="w-full max-w-sm p-5">
         <Kicker>RJ Portal</Kicker>
         <h1 className="mt-1 text-xl font-medium">Unlock the command center</h1>
-        <p className="mt-1 text-sm text-cyan-50/65">Private board for the bedroom Surface.</p>
+        <p className="mt-1 text-sm text-white/60">Private board for the bedroom Surface.</p>
         <form onSubmit={submit} className="mt-5 grid gap-3">
           <label className="grid gap-2">
-            <span className="font-mono text-[10px] tracking-[0.28em] text-cyan-100/55">PIN</span>
+            <span className="font-mono text-[10px] tracking-[0.28em] text-white/50">PIN</span>
             <Input
               value={pin}
               onChange={(event) => setPin(event.target.value.replace(/\D/g, "").slice(0, 12))}
@@ -87,7 +87,7 @@ export function LoginScreen({ hint }: { hint: string }) {
             ))}
           </div>
           {error ? <p className="text-sm text-amber-200">{error}</p> : null}
-          {hint ? <p className="text-xs leading-5 text-cyan-50/50">{hint}</p> : null}
+          {hint ? <p className="text-xs leading-5 text-white/45">{hint}</p> : null}
         </form>
       </HudFrame>
     </div>

@@ -1,13 +1,16 @@
+import { healthOf } from "@/lib/health"
 import type {
   Activation,
   BotName,
   CommandState,
   FeedItem,
+  HealthState,
   Priority,
   QueueItem,
   Savings,
   ScheduleBlock,
   WatchStatus,
+  WorkoutItem,
 } from "@/lib/types"
 
 const BOTS = new Set<BotName>(["neo", "ops", "ace", "system", "rj"])
@@ -38,7 +41,21 @@ export type BriefingPush = {
   }>
   savings?: Partial<Savings>
   queue?: Array<{ id?: string; lane?: string; title?: string; when?: string; detail?: string }>
+  health?: HealthPush
   replace?: string[]
+}
+
+export type HealthPush = {
+  sample?: boolean
+  recovery?: number | null
+  sleepHours?: number | null
+  sleepQuality?: string
+  hrv?: number | null
+  restingHr?: number | null
+  strain?: number | null
+  steps?: number | null
+  note?: string
+  workout?: Array<{ id?: string; title?: string; detail?: string; done?: boolean }>
 }
 
 export function applyBriefing(
@@ -55,7 +72,8 @@ export function applyBriefing(
       push.schedule ||
       push.activations ||
       push.savings ||
-      push.queue,
+      push.queue ||
+      push.health,
   )
   if (!hasContent) return { ok: false, error: "Nothing to apply" }
 
@@ -69,6 +87,10 @@ export function applyBriefing(
     notes: state.notes.map((item) => ({ ...item })),
     pinnedGames: state.pinnedGames.map((item) => ({ ...item })),
     savings: { ...state.savings },
+    health: {
+      ...healthOf(state.health),
+      workout: healthOf(state.health).workout.map((item) => ({ ...item })),
+    },
     example: false,
     revision: state.revision + 1,
     updatedAt: now.toISOString(),
@@ -129,6 +151,7 @@ export function applyBriefing(
   }
 
   if (push.savings) next.savings = patchSavings(next.savings, push.savings)
+  if (push.health) next.health = patchHealth(next.health, push.health)
 
   const message = clip(push.message, 280)
   if (message) {
@@ -218,6 +241,26 @@ export function applyAction(body: unknown, now = new Date()): ActionResult {
           {
             ...state,
             pinnedGames: [{ id: crypto.randomUUID(), title, href, note }, ...state.pinnedGames].slice(0, 12),
+          },
+          now,
+        ),
+    }
+  }
+  if (action === "toggle-workout") {
+    const id = clip((body as { id?: unknown }).id, 80)
+    if (!id) return { ok: false, error: "Missing workout" }
+    return {
+      ok: true,
+      apply: (state) =>
+        touch(
+          {
+            ...state,
+            health: {
+              ...healthOf(state.health),
+              workout: healthOf(state.health).workout.map((item) =>
+                item.id === id ? { ...item, done: !item.done } : item,
+              ),
+            },
           },
           now,
         ),
@@ -315,6 +358,54 @@ function patchSavings(current: Savings, patch: Partial<Savings>): Savings {
   if (label) next.targetLabel = label
   if (typeof patch.note === "string") next.note = clip(patch.note, 160)
   return next
+}
+
+function patchHealth(current: HealthState, patch: HealthPush): HealthState {
+  const next: HealthState = {
+    ...current,
+    workout: current.workout.map((item) => ({ ...item })),
+    sample: patch.sample === true,
+  }
+  const recovery = metric(patch.recovery, 0, 100)
+  const sleepHours = metric(patch.sleepHours, 0, 24)
+  const hrv = metric(patch.hrv, 0, 300)
+  const restingHr = metric(patch.restingHr, 20, 220)
+  const strain = metric(patch.strain, 0, 21)
+  const steps = metric(patch.steps, 0, 200_000)
+  if (recovery !== undefined) next.recovery = recovery
+  if (sleepHours !== undefined) next.sleepHours = sleepHours
+  if (hrv !== undefined) next.hrv = hrv
+  if (restingHr !== undefined) next.restingHr = restingHr
+  if (strain !== undefined) next.strain = strain
+  if (steps !== undefined) next.steps = steps == null ? null : Math.round(steps)
+  const quality = clip(patch.sleepQuality, 40)
+  if (quality) next.sleepQuality = quality
+  if (typeof patch.note === "string") next.note = clip(patch.note, 160)
+  if (patch.workout) {
+    next.workout = patch.workout.flatMap((item) => {
+      const workout = asWorkout(item)
+      return workout ? [workout] : []
+    }).slice(0, 8)
+  }
+  return next
+}
+
+function asWorkout(item: { id?: string; title?: string; detail?: string; done?: boolean }): WorkoutItem | null {
+  const title = clip(item.title, 80)
+  if (!title) return null
+  return {
+    id: clip(item.id, 80) || crypto.randomUUID(),
+    title,
+    detail: clip(item.detail, 140),
+    done: Boolean(item.done),
+  }
+}
+
+function metric(value: unknown, min: number, max: number): number | null | undefined {
+  if (value === undefined) return undefined
+  if (value === null) return null
+  if (typeof value !== "number" || !Number.isFinite(value) || value < min || value > max) return undefined
+  return value
 }
 
 function isMoney(value: unknown): value is number {

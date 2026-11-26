@@ -2,7 +2,6 @@
 
 import { HudFrame, Kicker, StatusDot } from "@/components/hud-frame"
 import { PublicShell } from "@/components/shell/public-shell"
-import { SpatialStage } from "@/components/spatial/flow-deck"
 import { buttonVariants } from "@/components/ui/button"
 import type { LabGame } from "@/lib/games"
 import { cn } from "@/lib/utils"
@@ -10,18 +9,16 @@ import { cn } from "@/lib/utils"
 export function GamesHub({ games }: { games: LabGame[] }) {
   return (
     <PublicShell>
-      <SpatialStage>
         <div className="mx-auto grid max-w-3xl gap-4">
           <div>
-            <p className="font-mono text-[10px] tracking-[0.28em] text-amber-200/80">PUBLIC ARCADE</p>
-            <h1 className="mt-1 text-3xl font-semibold tracking-tight">Games</h1>
-            <p className="mt-2 max-w-xl text-sm leading-6 text-cyan-50/70">
+            <h1 className="text-3xl font-semibold tracking-tight">Games</h1>
+            <p className="mt-2 max-w-xl text-sm leading-6 text-white/65">
               RJ Lab web games. Laly Live is the room-scale board. The next title is one object in lib/games.ts.
             </p>
           </div>
           {games.length === 0 ? (
             <HudFrame className="p-6">
-              <p className="text-sm text-cyan-50/70">No public games are listed.</p>
+              <p className="text-sm text-white/65">No public games are listed.</p>
             </HudFrame>
           ) : (
             games.map((game) => <GameFeature key={game.id} game={game} />)
@@ -29,14 +26,13 @@ export function GamesHub({ games }: { games: LabGame[] }) {
           <HudFrame className="border-dashed p-6">
             <Kicker>Catalog</Kicker>
             <h2 className="mt-2 text-base font-medium">Room for the next game</h2>
-            <p className="mt-2 text-sm leading-6 text-cyan-50/65">
-              Append a game in <span className="font-mono text-cyan-100">lib/games.ts</span> with{" "}
-              <span className="font-mono text-cyan-100">public: true</span>. It shows here and on the front desk.
-              Set <span className="font-mono text-cyan-100">LALY_LIVE_URL</span> when live.rjlab.app is attached.
+            <p className="mt-2 text-sm leading-6 text-white/60">
+              Append a game in <span className="font-mono text-white/70">lib/games.ts</span> with{" "}
+              <span className="font-mono text-white/70">public: true</span>. It shows here and on the front desk.
+              Set <span className="font-mono text-white/70">LALY_LIVE_URL</span> when live.rjlab.app is attached.
             </p>
           </HudFrame>
         </div>
-      </SpatialStage>
     </PublicShell>
   )
 }
@@ -49,12 +45,12 @@ function GameFeature({ game }: { game: LabGame }) {
           <Kicker tone="amber">Live room</Kicker>
           <h2 className="mt-2 text-2xl font-semibold tracking-tight">{game.title}</h2>
         </div>
-        <span className="inline-flex items-center gap-2 font-mono text-[10px] tracking-[0.16em] text-cyan-100/70 uppercase">
+        <span className="inline-flex items-center gap-2 font-mono text-[10px] tracking-[0.16em] text-white/60 uppercase">
           <StatusDot live={game.status === "live"} />
           {game.status}
         </span>
       </div>
-      <p className="mt-3 max-w-xl text-sm leading-6 text-cyan-50/75">{game.summary}</p>
+      <p className="mt-3 max-w-xl text-sm leading-6 text-white/70">{game.summary}</p>
       <div className="mt-5 grid gap-2 sm:grid-cols-3">
         {game.launches.map((launch) => (
           <a
@@ -71,7 +67,7 @@ function GameFeature({ game }: { game: LabGame }) {
           </a>
         ))}
       </div>
-      <p className="mt-4 font-mono text-[11px] tracking-wide text-cyan-50/45">
+      <p className="mt-4 font-mono text-[11px] tracking-wide text-white/40">
         {hostOf(game.href)}
         {game.mirror ? `  ·  also ${hostOf(game.mirror)}` : ""}
       </p>

@@ -62,6 +62,26 @@ export type PinnedGame = {
   note: string
 }
 
+export type WorkoutItem = {
+  id: string
+  title: string
+  detail: string
+  done: boolean
+}
+
+export type HealthState = {
+  sample: boolean
+  recovery: number | null
+  sleepHours: number | null
+  sleepQuality: string
+  hrv: number | null
+  restingHr: number | null
+  strain: number | null
+  steps: number | null
+  workout: WorkoutItem[]
+  note: string
+}
+
 export type CommandState = {
   revision: number
   example: boolean
@@ -74,5 +94,6 @@ export type CommandState = {
   feed: FeedItem[]
   notes: NoteItem[]
   pinnedGames: PinnedGame[]
+  health: HealthState
   updatedAt: string
 }

@@ -3,6 +3,7 @@ import "server-only"
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises"
 import path from "node:path"
 
+import { healthOf } from "@/lib/health"
 import { applyAction, applyBriefing, type BriefingPush } from "@/lib/mutate"
 import { SEED_STATE } from "@/lib/seed"
 import type { CommandState } from "@/lib/types"
@@ -80,7 +81,9 @@ async function readUnlocked(): Promise<CommandState> {
     const raw = await readFile(dataFile, "utf8")
     const parsed = JSON.parse(raw) as unknown
     if (!isState(parsed)) throw new Error("invalid state")
-    return parsed
+    const next = withHealth(parsed)
+    if (!parsed.health) await writeUnlocked(next)
+    return next
   } catch (error) {
     const missing = isNodeError(error) && error.code === "ENOENT"
     if (!missing) {
@@ -115,6 +118,12 @@ function isState(value: unknown): value is CommandState {
     typeof state.savings?.goal === "number" &&
     typeof state.savings?.current === "number"
   )
+}
+
+function withHealth(state: CommandState): CommandState {
+  const health = healthOf(state.health)
+  if (health === state.health) return state
+  return { ...state, health }
 }
 
 function isNodeError(error: unknown): error is NodeJS.ErrnoException {

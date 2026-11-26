@@ -39,12 +39,12 @@ export function Newspaper() {
     <div className="mx-auto grid max-w-6xl gap-6">
       <header className="flex flex-wrap items-end justify-between gap-4 border-b border-white/10 pb-4">
         <div>
-          <p className="font-mono text-[10px] tracking-[0.32em] text-amber-200/80">FORT LAUDERDALE EDITION</p>
+          <p className="text-sm text-[#FFB347]">Fort Lauderdale edition</p>
           <h1 className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">The Lab Paper</h1>
-          <p className="mt-1 text-sm text-cyan-50/60">{editionDate(paper?.updatedAt)}</p>
+          <p className="mt-1 text-sm text-white/55">{editionDate(paper?.updatedAt)}</p>
         </div>
         <div className="flex items-center gap-3">
-          <p className="nums font-mono text-[11px] text-cyan-100/55">
+          <p className="nums font-mono text-[11px] text-white/50">
             {paper ? `Updated ${formatWhen(paper.updatedAt)} ET` : "Setting type"}
           </p>
           <Button type="button" variant="outline" className="h-11" onClick={() => void refresh()} disabled={loading}>
@@ -60,9 +60,9 @@ export function Newspaper() {
             type="button"
             role="radio"
             aria-checked={filter === item.id}
-            className={cn(
+              className={cn(
               "h-11 rounded-full px-4 text-sm",
-              filter === item.id ? "bg-cyan-200 text-slate-950" : "border border-cyan-100/20 text-cyan-50/75",
+              filter === item.id ? "bg-[#F4EDE4] text-[#121218]" : "bg-white/6 text-white/70",
             )}
             onClick={() => setFilter(item.id)}
           >
@@ -78,12 +78,12 @@ export function Newspaper() {
       <div className={cn("grid gap-8", filter === "all" && "lg:grid-cols-3")}>
         {sections.map((section) => (
           <section key={section.id} aria-label={section.label}>
-            <div className="border-t border-cyan-100/25 pt-3">
-              <p className="font-mono text-[10px] tracking-[0.28em] text-cyan-100/70">{section.label.toUpperCase()}</p>
-              <p className="mt-1 text-xs text-cyan-50/45">{section.kicker}</p>
+            <div className="border-t border-white/12 pt-3">
+              <p className="font-mono text-[10px] tracking-[0.28em] text-white/60">{section.label.toUpperCase()}</p>
+              <p className="mt-1 text-xs text-white/40">{section.kicker}</p>
             </div>
             {section.stories.length === 0 ? (
-              <p className="mt-4 text-sm text-cyan-50/55">This section is quiet.</p>
+              <p className="mt-4 text-sm text-white/50">This section is quiet.</p>
             ) : (
               <ol className="mt-4 grid gap-5">
                 {section.stories.map((item, index) => (
@@ -96,7 +96,7 @@ export function Newspaper() {
                       <h2 className={cn("mt-1 font-medium tracking-tight", index === 0 ? "text-xl leading-7" : "text-base leading-6")}>
                         {item.title}
                       </h2>
-                      {item.excerpt ? <p className="mt-2 line-clamp-3 text-sm leading-6 text-cyan-50/65">{item.excerpt}</p> : null}
+                      {item.excerpt ? <p className="mt-2 line-clamp-3 text-sm leading-6 text-white/60">{item.excerpt}</p> : null}
                     </button>
                   </li>
                 ))}
@@ -126,21 +126,21 @@ export function NewsPreview() {
           <Kicker tone="amber">Newspaper</Kicker>
           <h2 className="text-sm font-medium">The Lab Paper</h2>
         </div>
-        <Link href="/portal/news" className="font-mono text-[10px] tracking-[0.16em] text-cyan-100/70">
+        <Link href="/portal/news" className="font-mono text-[10px] tracking-[0.16em] text-white/60">
           OPEN
         </Link>
       </div>
-      {loading && !paper ? <div className="mt-4 h-24 animate-pulse rounded-2xl bg-cyan-100/10" /> : null}
+      {loading && !paper ? <div className="mt-4 h-24 animate-pulse rounded-2xl bg-white/8" /> : null}
       {error && !paper ? <p className="mt-4 text-sm text-amber-100/80">The paper link dropped.</p> : null}
       <ul className="mt-4 grid gap-3">
         {leads.map((row) => (
           <li key={row.section.id}>
-            <p className="font-mono text-[10px] tracking-[0.18em] text-cyan-100/50">{row.section.label.toUpperCase()}</p>
+            <p className="font-mono text-[10px] tracking-[0.18em] text-white/45">{row.section.label.toUpperCase()}</p>
             <p className="mt-0.5 text-sm leading-5">{row.story?.title}</p>
           </li>
         ))}
       </ul>
-      {paper && leads.length === 0 ? <p className="mt-4 text-sm text-cyan-50/60">No stories in this edition.</p> : null}
+      {paper && leads.length === 0 ? <p className="mt-4 text-sm text-white/55">No stories in this edition.</p> : null}
     </HudFrame>
   )
 }
@@ -200,15 +200,15 @@ function ReaderBody({ story }: { story: NewsStory }) {
           {story.publishedAt ? ` · ${formatWhen(story.publishedAt)} ET` : ""}
         </p>
         <DialogTitle className="text-2xl leading-8 tracking-tight">{story.title}</DialogTitle>
-        <DialogDescription className="text-sm leading-6 text-cyan-50/70">
+        <DialogDescription className="text-sm leading-6 text-white/65">
           {story.excerpt || "No excerpt in the feed."}
         </DialogDescription>
       </DialogHeader>
-      {reading ? <p className="font-mono text-[11px] tracking-[0.16em] text-cyan-100/50">SETTING TYPE</p> : null}
+      {reading ? <p className="font-mono text-[11px] tracking-[0.16em] text-white/45">SETTING TYPE</p> : null}
       {article && article.paragraphs.length > 0 ? (
         <div className="grid gap-4">
           {article.paragraphs.map((paragraph) => (
-            <p key={paragraph.slice(0, 48)} className="text-[15px] leading-7 text-cyan-50/85">
+            <p key={paragraph.slice(0, 48)} className="text-[15px] leading-7 text-white/70/85">
               {paragraph}
             </p>
           ))}
@@ -222,7 +222,7 @@ function ReaderBody({ story }: { story: NewsStory }) {
           href={story.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="font-mono text-[10px] tracking-[0.16em] text-cyan-100/45 underline-offset-4 hover:text-cyan-100 hover:underline"
+          className="font-mono text-[10px] tracking-[0.16em] text-white/40 underline-offset-4 hover:text-white/70 hover:underline"
         >
           Open original
         </a>
@@ -235,7 +235,7 @@ function FeedNotes({ feeds }: { feeds: NewsPaper["feeds"] }) {
   const quiet = feeds.filter((feed) => !feed.ok)
   if (quiet.length === 0) return null
   return (
-    <p className="font-mono text-[10px] tracking-[0.12em] text-cyan-100/40">
+    <p className="font-mono text-[10px] tracking-[0.12em] text-white/35">
       Quiet desks: {quiet.map((feed) => feed.source).join(" · ")}
     </p>
   )
@@ -245,7 +245,7 @@ function PaperSkeleton() {
   return (
     <div className="grid gap-4 lg:grid-cols-3">
       {NEWS_SECTIONS.map((section) => (
-        <div key={section.id} className="h-64 animate-pulse rounded-3xl bg-cyan-100/8" />
+        <div key={section.id} className="h-64 animate-pulse rounded-3xl bg-white/6" />
       ))}
     </div>
   )

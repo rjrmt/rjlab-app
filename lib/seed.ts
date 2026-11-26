@@ -1,5 +1,6 @@
 import "server-only"
 
+import { SAMPLE_HEALTH } from "@/lib/health"
 import type { CommandState } from "@/lib/types"
 
 /** Clearly labeled starter board. A successful /api/briefing push clears `example`. */
@@ -118,4 +119,5 @@ export const SEED_STATE: CommandState = {
   ],
   notes: [],
   pinnedGames: [],
+  health: structuredClone(SAMPLE_HEALTH),
 }

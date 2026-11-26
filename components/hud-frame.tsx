@@ -9,20 +9,7 @@ export function HudFrame({
   children: ReactNode
   className?: string
 }) {
-  return (
-    <section
-      className={cn(
-        "glass-panel relative flex min-h-0 flex-col overflow-hidden rounded-3xl",
-        className,
-      )}
-    >
-      <span className="pointer-events-none absolute top-0 left-0 h-2.5 w-2.5 border-t border-l border-cyan-200/80" />
-      <span className="pointer-events-none absolute top-0 right-0 h-2.5 w-2.5 border-t border-r border-cyan-200/80" />
-      <span className="pointer-events-none absolute bottom-0 left-0 h-2.5 w-2.5 border-b border-l border-cyan-200/80" />
-      <span className="pointer-events-none absolute right-0 bottom-0 h-2.5 w-2.5 border-r border-b border-cyan-200/80" />
-      {children}
-    </section>
-  )
+  return <section className={cn("widget relative flex min-h-0 flex-col overflow-hidden", className)}>{children}</section>
 }
 
 export function Kicker({
@@ -33,32 +20,23 @@ export function Kicker({
   tone?: "cyan" | "amber"
 }) {
   return (
-    <p
-      className={cn(
-        "font-mono text-[10px] tracking-[0.28em]",
-        tone === "amber" ? "text-amber-200/80" : "text-cyan-100/55",
-      )}
-    >
-      {children}
-    </p>
+    <p className={cn("text-[13px] font-medium", tone === "amber" ? "text-[#FFB347]" : "text-white/50")}>{children}</p>
   )
 }
 
 export function StatusDot({ live }: { live: boolean }) {
   return (
-    <span className="relative flex size-1.5" aria-hidden>
-      {live ? (
-        <span className="absolute inline-flex size-full rounded-full bg-cyan-300 opacity-70 motion-safe:animate-ping" />
-      ) : null}
-      <span className={cn("relative size-1.5 rounded-full", live ? "bg-cyan-300" : "bg-amber-300")} />
-    </span>
+    <span
+      className={cn("size-2 rounded-full", live ? "bg-[#2DD4BF]" : "bg-[#FFB347]")}
+      aria-hidden
+    />
   )
 }
 
 export function PrivateVeil({
   on,
   children,
-  label = "PRIVATE",
+  label = "Private",
 }: {
   on: boolean
   children: ReactNode
@@ -71,7 +49,7 @@ export function PrivateVeil({
         {children}
       </div>
       <div className="absolute inset-0 grid place-items-center">
-        <span className="font-mono text-[10px] tracking-[0.32em] text-amber-100/85">{label}</span>
+        <span className="text-xs font-medium text-[#FFB347]">{label}</span>
       </div>
     </div>
   )

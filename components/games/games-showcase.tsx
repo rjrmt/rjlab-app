@@ -14,7 +14,7 @@ export function GamesShowcase({ games }: { games: LabGame[] }) {
         <StatusDot live={games.some((game) => game.status === "live")} />
       </div>
       {games.length === 0 ? (
-        <p className="text-sm text-cyan-50/60">No public games are listed.</p>
+        <p className="text-sm text-white/55">No public games are listed.</p>
       ) : (
         <ul className="grid gap-3">
           {games.map((game) => (
@@ -22,9 +22,9 @@ export function GamesShowcase({ games }: { games: LabGame[] }) {
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="text-base font-medium">{game.title}</p>
-                  <p className="mt-1 text-sm leading-5 text-cyan-50/70">{game.summary}</p>
+                  <p className="mt-1 text-sm leading-5 text-white/65">{game.summary}</p>
                 </div>
-                <span className="font-mono text-[10px] tracking-[0.18em] text-cyan-200/80 uppercase">
+                <span className="font-mono text-[10px] tracking-[0.18em] text-[#FFB347] uppercase">
                   {game.status}
                 </span>
               </div>
@@ -44,7 +44,7 @@ export function GamesShowcase({ games }: { games: LabGame[] }) {
                   </a>
                 ))}
               </div>
-              <p className="mt-3 font-mono text-[10px] tracking-wide text-cyan-50/45">
+              <p className="mt-3 font-mono text-[10px] tracking-wide text-white/40">
                 {hostOf(game.href)}
                 {game.mirror ? `  ·  also ${hostOf(game.mirror)}` : ""}
               </p>
