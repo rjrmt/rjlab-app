@@ -4,6 +4,7 @@ import Link from "next/link"
 
 import { GamesLauncher } from "@/components/games/games-launcher"
 import { usePortal } from "@/components/portal/portal-provider"
+import { NewsPreview } from "@/components/portal/newspaper"
 import { LalyTile, PriorityBoard, SavingsTile, ScheduleBoard, WeatherBanner } from "@/components/portal/tiles"
 import { FlowDeck } from "@/components/spatial/flow-deck"
 import { buttonVariants } from "@/components/ui/button"
@@ -17,6 +18,11 @@ export function PortalOverview() {
     <div className="mx-auto grid max-w-6xl gap-6">
       <FlowDeck
         cards={[
+          {
+            id: "paper",
+            label: "Paper",
+            node: <NewsPreview />,
+          },
           {
             id: "briefing",
             label: "Brief",
@@ -62,6 +68,9 @@ export function PortalOverview() {
         </div>
         <div className="glass-panel grid content-start gap-3 rounded-3xl p-5 lg:col-span-3">
           <p className="font-mono text-[10px] tracking-[0.28em] text-cyan-100/55">OPEN A DECK</p>
+          <Link href="/portal/news" className={cn(buttonVariants({ variant: "outline" }), "h-11 justify-start")}>
+            Newspaper
+          </Link>
           <Link href="/portal/ops" className={cn(buttonVariants({ variant: "outline" }), "h-11 justify-start")}>
             Operations
           </Link>

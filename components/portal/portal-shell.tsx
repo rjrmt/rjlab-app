@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Eye, EyeOff, FlaskConical, Gamepad2, LayoutDashboard, LogOut, Maximize2, Radar } from "lucide-react"
+import { Eye, EyeOff, FlaskConical, Gamepad2, LayoutDashboard, LogOut, Maximize2, Newspaper, Radar } from "lucide-react"
 import type { ReactNode } from "react"
 
 import { NightClock } from "@/components/portal/tiles"
@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils"
 const NAV = [
   { href: "/portal", label: "Overview", icon: LayoutDashboard },
   { href: "/portal/ops", label: "Ops", icon: Radar },
+  { href: "/portal/news", label: "News", icon: Newspaper },
   { href: "/portal/lab", label: "Lab", icon: FlaskConical },
   { href: "/portal/games", label: "Games", icon: Gamepad2 },
 ] as const
@@ -41,7 +42,7 @@ export function PortalShell({ children }: { children: ReactNode }) {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "grid h-16 place-items-center rounded-2xl text-[10px] tracking-[0.12em]",
+                  "grid h-14 place-items-center rounded-2xl text-[10px] tracking-[0.08em]",
                   active ? "bg-cyan-200 text-slate-950" : "text-cyan-50/70 hover:bg-white/5",
                 )}
               >
@@ -119,7 +120,7 @@ export function PortalShell({ children }: { children: ReactNode }) {
       </div>
 
       <nav
-        className="dock-bar fixed inset-x-3 z-40 grid grid-cols-4 rounded-full p-1.5 lg:hidden"
+        className="dock-bar fixed inset-x-3 z-40 grid grid-cols-5 rounded-full p-1 lg:hidden"
         style={{ bottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
         aria-label="Command center"
       >
@@ -131,7 +132,7 @@ export function PortalShell({ children }: { children: ReactNode }) {
               key={item.href}
               href={item.href}
               className={cn(
-                "flex h-12 flex-col items-center justify-center gap-0.5 rounded-full text-[10px] tracking-[0.12em]",
+                "flex h-12 flex-col items-center justify-center gap-0.5 rounded-full text-[9px] tracking-[0.04em]",
                 active ? "bg-cyan-200 text-slate-950" : "text-cyan-50/75",
               )}
             >

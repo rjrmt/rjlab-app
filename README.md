@@ -47,12 +47,13 @@ If a feed is down, the card says so. The clocks and the map stay up.
 
 Private routes check a signed HttpOnly `SameSite=Lax` cookie named `rj_cc_session`:
 
-- `proxy.ts` redirects `/portal` and every `/portal/*` route to `/login` and rejects `/api/state` with 401. In Next.js 16 this file is the network boundary that used to be called middleware.
-- The portal layout and `/api/state` verify the same cookie again before reading the board.
+- `proxy.ts` redirects `/portal` and every `/portal/*` route to `/login` and rejects `/api/state` and `/api/news` with 401. In Next.js 16 this file is the network boundary that used to be called middleware.
+- The portal layout, `/api/state`, and `/api/news` verify the same cookie again before reading private data.
 
 Private pages:
 
-- `/portal` overview, with a flowable 3D stack of briefing, ops, savings, and launch
+- `/portal` overview, with a flowable 3D stack of the paper, briefing, ops, savings, and launch
+- `/portal/news` the in-app newspaper: Local, US, and World
 - `/portal/ops` Laly watches, priorities, schedule, and the bot feed
 - `/portal/lab` savings toward $30,000, workshop queue, and date night
 - `/portal/games` Laly Live launcher and pinned games
@@ -74,6 +75,12 @@ America/New_York, with a manual override that sticks in the `rj_cc_mode` cookie:
 The Privacy control, or the `P` key, blurs savings, Laly ops, sensitive priorities, notes, the bot feed, and games pinned on this board. Public game launches stay visible. The choice is stored in `rj_cc_privacy`.
 
 Fullscreen is the button next to Privacy. In Microsoft Edge on the Surface: install the app from the manifest (standalone display), open the portal, then use that button or Edge kiosk / assigned access.
+
+## Newspaper
+
+`/portal/news` reads public RSS inside the desk. Sections are Local, US, and World, with an All view. Feeds live in `lib/news-feeds.ts`. `GET /api/news` caches them in memory for 15 minutes. `?refresh=1` fetches again. A quiet feed is reported and skipped. It does not blank the paper.
+
+Opening a story shows the RSS excerpt, then `GET /api/news/article?url=...` pulls a plain-text reader view. That route only fetches a URL already present in the current edition, and it refuses private hosts, link-local addresses, and non-HTTP ports.
 
 ## Games
 

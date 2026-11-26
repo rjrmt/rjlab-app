@@ -12,7 +12,12 @@ export function proxy(request: NextRequest) {
   const token = request.cookies.get(SESSION_COOKIE)?.value
   const authed = Boolean(readSessionToken(token))
 
-  if (path === "/api/state" || path.startsWith("/api/state/")) {
+  if (
+    path === "/api/state" ||
+    path.startsWith("/api/state/") ||
+    path === "/api/news" ||
+    path.startsWith("/api/news/")
+  ) {
     if (!authed) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
@@ -39,5 +44,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/portal", "/portal/:path*", "/login", "/api/state", "/api/state/:path*"],
+  matcher: ["/portal", "/portal/:path*", "/login", "/api/state", "/api/state/:path*", "/api/news", "/api/news/:path*"],
 }
