@@ -1,8 +1,10 @@
 "use client"
 
-import { useRouter } from "next/navigation"
-import { useState } from "react"
+import { useReducedMotion } from "framer-motion"
 import dynamic from "next/dynamic"
+import Link from "next/link"
+import { useRouter } from "next/navigation"
+import { useEffect, useRef, useState } from "react"
 
 const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "C", "0", "OK"] as const
 
@@ -20,9 +22,18 @@ export function PortalGate({
   variant?: "panel" | "page"
 }) {
   const router = useRouter()
+  const reduce = useReducedMotion()
+  const openTimer = useRef<number | null>(null)
   const [pin, setPin] = useState("")
   const [error, setError] = useState("")
   const [pending, setPending] = useState(false)
+  const [opening, setOpening] = useState(false)
+
+  useEffect(() => {
+    return () => {
+      if (openTimer.current) window.clearTimeout(openTimer.current)
+    }
+  }, [])
 
   async function submit(event?: React.FormEvent) {
     event?.preventDefault()
@@ -39,13 +50,16 @@ export function PortalGate({
         const body = (await response.json().catch(() => null)) as { error?: string } | null
         setError(body?.error || "That PIN does not match.")
         setPin("")
+        setPending(false)
         return
       }
-      router.push(next)
-      router.refresh()
+      setOpening(true)
+      openTimer.current = window.setTimeout(() => {
+        router.push(next)
+        router.refresh()
+      }, reduce ? 0 : 520)
     } catch {
       setError("The sign-in link dropped.")
-    } finally {
       setPending(false)
     }
   }
@@ -112,15 +126,26 @@ export function PortalGate({
     </form>
   )
 
+  const veil = opening ? (
+    <div className="fixed inset-0 z-[80] grid place-items-center bg-[#f5f5f7] px-6 text-center text-[#1d1d1f]" role="status" aria-live="polite">
+      <div>
+        <p className="text-[13px] font-medium text-[#0071e3]">Private</p>
+        <p className="mt-2 text-[40px] leading-none font-semibold tracking-[-0.03em]">The desk.</p>
+        <p className="mt-3 text-[15px] text-[#3a3a3c]">Paper, weather, health, soundtrack.</p>
+      </div>
+    </div>
+  ) : null
+
   if (variant === "page") {
     return (
       <div className="relative min-h-dvh bg-[#f5f5f7] text-[#1d1d1f]">
+        {veil}
         <GateScene pose="gate" />
         <div className="relative z-10 grid min-h-dvh place-items-center px-5 py-16">
           <div className="w-full max-w-md">
-            <a href="/" className="mb-6 inline-block text-[13px] font-medium text-[#0071e3]">
+            <Link href="/" className="mb-6 inline-block text-[13px] font-medium text-[#0071e3]">
               ← Record
-            </a>
+            </Link>
             {keypad}
           </div>
         </div>
@@ -128,5 +153,10 @@ export function PortalGate({
     )
   }
 
-  return <div className="w-full max-w-md justify-self-end">{keypad}</div>
+  return (
+    <div className="w-full max-w-md justify-self-end">
+      {veil}
+      {keypad}
+    </div>
+  )
 }

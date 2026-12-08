@@ -5,8 +5,14 @@ import dynamic from "next/dynamic"
 import Link from "next/link"
 import { useRef, useState } from "react"
 
-import { PortalGate } from "@/components/portfolio/portal-gate"
+import { FavoritesDock } from "@/components/portfolio/favorites-dock"
+import { LiveStrip } from "@/components/portfolio/live-strip"
+import { PortalEntry } from "@/components/portfolio/portal-entry"
 import { PROFILE } from "@/lib/portfolio"
+
+const ResumeTour = dynamic(() => import("@/components/portfolio/resume-tour").then((mod) => mod.ResumeTour), {
+  ssr: false,
+})
 
 const Toy = dynamic(() => import("@/components/portfolio/xray-scene").then((mod) => mod.XrayScene), {
   ssr: false,
@@ -47,6 +53,7 @@ export function PortfolioHome() {
   const pointer = useRef({ x: 0, y: 0 })
   const [side, setSide] = useState<Side>("laly")
   const [beat, setBeat] = useState(0)
+  const [tour, setTour] = useState(false)
   const work = WORK[side]
   const item = work.beats[beat] ?? work.beats[0]
 
@@ -62,9 +69,16 @@ export function PortfolioHome() {
           <a href="#top" className="text-[15px] font-semibold tracking-tight">
             RJ
           </a>
-          <nav className="ml-auto flex items-center gap-5 text-[13px] text-[#6e6e73]" aria-label="Portfolio">
+          <nav className="ml-auto flex items-center gap-4 text-[13px] text-[#3a3a3c] sm:gap-5" aria-label="Portfolio">
             <a href="#work" className="hover:text-[#1d1d1f]">Work</a>
-            <a href="#path" className="hover:text-[#1d1d1f]">Path</a>
+            <a href="#path" className="hidden hover:text-[#1d1d1f] sm:inline">Path</a>
+            <button
+              type="button"
+              onClick={() => setTour(true)}
+              className="hover:text-[#1d1d1f] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071e3]"
+            >
+              Walk
+            </button>
           </nav>
           <a href="#portal" className="rounded-full bg-[#0071e3] px-4 py-2 text-[13px] font-medium text-white">
             Enter
@@ -74,7 +88,7 @@ export function PortfolioHome() {
 
       <main>
         <section id="top" className="mx-auto grid max-w-5xl items-center gap-8 px-5 py-10 md:grid-cols-[1.05fr_0.95fr] md:py-16">
-          <div>
+          <div className="order-1">
             <p className="text-[13px] font-medium text-[#0071e3]">Fort Lauderdale</p>
             <h1 className="mt-2 text-[clamp(3.2rem,8vw,5.4rem)] leading-[0.96] font-semibold tracking-[-0.03em]">
               RJ Ramautar
@@ -83,17 +97,21 @@ export function PortfolioHome() {
               I run the room. Brand activations at Laly, campus systems at FLHS, and the layer underneath both.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <a href="#work" className="rounded-full bg-[#1d1d1f] px-5 py-3 text-[15px] font-medium text-white">
+              <button
+                type="button"
+                onClick={() => setTour(true)}
+                className="rounded-full bg-[#1d1d1f] px-5 py-3 text-[15px] font-medium text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071e3]"
+              >
+                Walk me through it
+              </button>
+              <a href="#work" className="rounded-full px-5 py-3 text-[15px] font-medium text-[#0071e3] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071e3]">
                 See the work
-              </a>
-              <a href={PROFILE.linkedin} target="_blank" rel="noopener noreferrer" className="rounded-full px-5 py-3 text-[15px] font-medium text-[#0071e3]">
-                LinkedIn
               </a>
             </div>
           </div>
 
           <div
-            className="relative h-[340px] cursor-grab overflow-hidden rounded-[32px] bg-[#d7e8f8] shadow-[0_20px_50px_rgba(0,113,227,0.12)] active:cursor-grabbing md:h-[420px]"
+            className="relative order-3 h-[340px] cursor-grab overflow-hidden rounded-[32px] bg-[#d7e8f8] shadow-[0_20px_50px_rgba(0,113,227,0.12)] active:cursor-grabbing md:order-2 md:h-[420px]"
             onPointerMove={(event) => {
               const rect = event.currentTarget.getBoundingClientRect()
               pointer.current.x = (event.clientX - rect.left) / rect.width - 0.5
@@ -109,9 +127,13 @@ export function PortfolioHome() {
               Drag the stack · layer 0{beat + 1}
             </p>
           </div>
+          <div className="order-2 md:order-3 md:col-span-2">
+            <LiveStrip />
+            <FavoritesDock />
+          </div>
         </section>
 
-        <section id="work" className="mx-auto max-w-5xl px-5 pb-16">
+        <section id="work" className="mx-auto max-w-5xl px-5 pt-6 pb-16">
           <div className="rounded-[28px] bg-white p-5 shadow-[0_10px_30px_rgba(0,0,0,0.05)] md:p-8">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <h2 className="text-[28px] font-semibold tracking-[-0.02em]">Two jobs. One method.</h2>
@@ -173,17 +195,19 @@ export function PortfolioHome() {
           </div>
         </section>
 
-        <section id="portal" className="mx-auto grid max-w-5xl items-center gap-8 px-5 pb-20 md:grid-cols-2">
-          <div>
-            <p className="text-[13px] font-medium text-[#0071e3]">Private</p>
-            <h2 className="mt-2 text-[40px] leading-none font-semibold tracking-[-0.03em]">The other room.</h2>
-            <p className="mt-4 max-w-sm text-[17px] leading-7 text-[#6e6e73]">
-              The public page is the record. This lock opens the desk I actually run.
-            </p>
-          </div>
-          <PortalGate />
-        </section>
+        <div className="mx-auto max-w-5xl px-5 pb-8">
+          <button
+            type="button"
+            onClick={() => setTour(true)}
+            className="text-[15px] font-medium text-[#0071e3] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071e3]"
+          >
+            Walk me through it
+          </button>
+        </div>
+
+        <PortalEntry />
       </main>
+      {tour ? <ResumeTour onClose={() => setTour(false)} /> : null}
 
       <footer className="border-t border-black/5 px-5 py-8">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 text-[13px]">
