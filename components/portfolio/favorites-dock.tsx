@@ -43,7 +43,7 @@ export function FavoritesDock() {
   return (
     <div className="mt-4">
       <h2 className="text-center text-[13px] font-medium text-[#3a3a3c]">Favorites</h2>
-      <div className="mt-3 overflow-x-auto pb-2">
+      <div className="mt-3 min-w-0 overflow-x-auto pb-2">
         <nav
           ref={dockRef}
           aria-label="Favorite links"

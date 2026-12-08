@@ -123,7 +123,7 @@ export const TOUR: TourChapter[] = [
     index: "02",
     kicker: "FLHS campus IT",
     title: "Shipped the same morning.",
-    story: `${campus.detail} Fort Lauderdale High School. The tools exist because a purchase order would have missed the morning.`,
+    story: `${campus.title} at ${campus.org}, ${campus.where}. ${campus.detail}`,
     proofs: [
       frameProof(FLHS_FRAMES[0], "TODO: photo of testing day in the hallway.", {
         figure: "1,000+",

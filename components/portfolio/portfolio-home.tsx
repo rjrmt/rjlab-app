@@ -127,7 +127,7 @@ export function PortfolioHome() {
               Drag the stack · layer 0{beat + 1}
             </p>
           </div>
-          <div className="order-2 md:order-3 md:col-span-2">
+          <div className="order-2 min-w-0 md:order-3 md:col-span-2">
             <LiveStrip />
             <FavoritesDock />
           </div>
