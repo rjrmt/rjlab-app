@@ -1,10 +1,8 @@
-import { NextResponse } from "next/server"
+import { connection, NextResponse } from "next/server"
 
 import { loadPaper } from "@/lib/news"
 import type { NewsStory } from "@/lib/news-types"
 import type { PublicHeadline, PublicHeadlines } from "@/lib/public-types"
-
-export const dynamic = "force-dynamic"
 
 const etDay = new Intl.DateTimeFormat("en-CA", {
   timeZone: "America/New_York",
@@ -18,6 +16,7 @@ const etDay = new Intl.DateTimeFormat("en-CA", {
  * feeds as the private paper. Saved stories, excerpts, and images stay off this route.
  */
 export async function GET() {
+  await connection()
   try {
     const paper = await loadPaper(false)
     const body = pack(paper.stories, paper.updatedAt)
