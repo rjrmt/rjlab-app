@@ -35,6 +35,22 @@ export type PublicAlert = {
   ends: string | null
 }
 
+export type PublicHeadline = {
+  id: string
+  title: string
+  source: string
+  url: string
+  publishedAt: string | null
+  section: "local" | "us" | "world"
+}
+
+export type PublicHeadlines = {
+  ok: boolean
+  scope: "today" | "latest"
+  updatedAt: string
+  headlines: PublicHeadline[]
+}
+
 export type PublicPulse = {
   ok: boolean
   quakesFallback: boolean
