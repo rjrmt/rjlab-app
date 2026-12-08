@@ -22,9 +22,9 @@ export function TwilightCanvas({
         gl={{ alpha: true, antialias: true }}
       >
         <ambientLight intensity={0.45} />
-        <pointLight position={[2.4, 1.6, 2.2]} intensity={18} color="#FFB347" />
-        <pointLight position={[-2.2, -0.4, 1.4]} intensity={12} color="#E056FD" />
-        <pointLight position={[0.2, -1.4, 2]} intensity={8} color="#2DD4BF" />
+        <pointLight position={[2.4, 1.6, 2.2]} intensity={18} color="#F5F5F7" />
+        <pointLight position={[-2.2, -0.4, 1.4]} intensity={10} color="#0A84FF" />
+        <pointLight position={[0.2, -1.4, 2]} intensity={6} color="#8E8E93" />
         <Orb pointer={pointer} />
       </Canvas>
     </div>
@@ -54,8 +54,8 @@ function Orb({ pointer }: { pointer: RefObject<{ x: number; y: number }> }) {
         <mesh ref={glass} position={[1.15, 0.15, 0]}>
           <icosahedronGeometry args={[1.15, 48]} />
           <MeshDistortMaterial
-            color="#FF8B6A"
-            emissive="#7A2E55"
+            color="#F5F5F7"
+            emissive="#1C1C1E"
             emissiveIntensity={0.35}
             roughness={0.12}
             metalness={0.82}
@@ -67,7 +67,7 @@ function Orb({ pointer }: { pointer: RefObject<{ x: number; y: number }> }) {
       <Float speed={1.1} floatIntensity={0.4}>
         <mesh ref={core} position={[-1.35, -0.35, -0.4]}>
           <sphereGeometry args={[0.55, 48, 48]} />
-          <MeshDistortMaterial color="#2DD4BF" emissive="#145E57" roughness={0.2} metalness={0.6} distort={0.22} speed={1.2} />
+          <MeshDistortMaterial color="#0A84FF" emissive="#0A84FF" roughness={0.2} metalness={0.4} distort={0.18} speed={1.2} />
         </mesh>
       </Float>
     </>

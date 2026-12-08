@@ -33,7 +33,7 @@ export function PhotoCard({
       <Image src={src} alt={alt} fill priority={priority} sizes="(max-width: 768px) 86vw, 32vw" className="object-cover" />
       <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/5" />
       <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5">
-        {eyebrow ? <p className="text-[11px] font-semibold tracking-[0.16em] text-[#FFB347] uppercase">{eyebrow}</p> : null}
+        {eyebrow ? <p className="text-[12px] font-medium text-white/80">{eyebrow}</p> : null}
         <h3 className="mt-1 text-xl font-semibold tracking-[-0.03em] text-white">{title}</h3>
         {detail ? <p className="mt-1 line-clamp-2 text-sm leading-5 text-white/75">{detail}</p> : null}
         {tags && tags.length > 0 ? (
@@ -72,8 +72,8 @@ export function HeroBanner({
   return (
     <section onPointerMove={onPointerMove} className={cn("relative min-h-[340px] overflow-hidden rounded-[32px] sm:min-h-[420px]", className)}>
       <Image src={src} alt={alt} fill priority={priority} sizes="100vw" className="object-cover object-[center_30%]" />
-      <div className="absolute inset-0 bg-gradient-to-r from-[#0B0B0F]/88 via-[#0B0B0F]/45 to-[#0B0B0F]/15" />
-      <div className="absolute inset-0 bg-gradient-to-t from-[#0B0B0F] via-transparent to-black/10" />
+      <div className="absolute inset-0 bg-gradient-to-r from-white/92 via-white/62 to-white/15" />
+      <div className="absolute inset-0 bg-gradient-to-t from-[#f5f5f7]/80 via-transparent to-white/10" />
       {canvas}
       <div className="relative z-10 flex min-h-[340px] flex-col justify-end p-6 sm:min-h-[420px] sm:p-8">{children}</div>
     </section>

@@ -20,18 +20,18 @@ export function PublicShell({ children }: { children: ReactNode }) {
   const now = useNow()
 
   return (
-    <div className="apple-canvas min-h-dvh text-foreground">
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#0B0B0F]/70 px-4 py-3 backdrop-blur-2xl">
+    <div className="apple-canvas min-h-dvh text-[#1d1d1f]">
+      <header className="sticky top-0 z-30 border-b border-black/5 bg-[#f5f5f7]/80 px-4 py-3 backdrop-blur-xl">
         <div className="mx-auto flex max-w-5xl items-center gap-3">
           <Link href="/" className="mr-auto">
-            <span className="block text-sm font-semibold tracking-tight">RJ Lab</span>
-            <span className="block text-xs text-white/45">Fort Lauderdale</span>
+            <span className="block text-sm font-semibold tracking-tight">RJ</span>
+            <span className="block text-xs text-[#6e6e73]">Fort Lauderdale</span>
           </Link>
-          <p className="nums text-sm text-white/80">{now ? formatZoneClock(now, "America/New_York") : "—"}</p>
-          <span className="text-xs text-white/40">ET</span>
+          <p className="nums text-sm text-[#1d1d1f]">{now ? formatZoneClock(now, "America/New_York") : "—"}</p>
+          <span className="text-xs text-[#6e6e73]">ET</span>
           <Link
             href="/portal"
-            className="hidden h-11 items-center gap-2 rounded-full bg-[#F4EDE4] px-4 text-sm font-medium text-[#121218] lg:inline-flex"
+            className="hidden h-11 items-center gap-2 rounded-full bg-[#0071e3] px-4 text-sm font-medium text-white lg:inline-flex"
           >
             <Lock className="size-4" />
             RJ Portal
@@ -55,7 +55,7 @@ export function PublicShell({ children }: { children: ReactNode }) {
               href={tab.href}
               className={cn(
                 "flex h-12 items-center justify-center gap-2 rounded-[22px] text-sm",
-                active ? "bg-[#F4EDE4] text-[#121218]" : "text-white/70",
+                active ? "bg-[#0071e3] text-white" : "text-[#6e6e73]",
               )}
             >
               <Icon className="size-4" />

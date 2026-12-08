@@ -10,11 +10,11 @@ export function MoreBoard() {
   return (
     <div className="mx-auto grid max-w-xl gap-3">
       <h1 className="text-3xl font-semibold tracking-tight">More</h1>
-      <p className="text-sm text-white/55">Ops, the lab, and games live here on iPhone. The sidebar shows them directly on a larger screen.</p>
+      <p className="text-sm text-[#6e6e73]">Ops, the lab, and games live here on iPhone. The sidebar shows them directly on a larger screen.</p>
       {LINKS.map((item) => (
         <Link key={item.href} href={item.href} className="widget block p-5">
           <p className="text-lg font-semibold">{item.title}</p>
-          <p className="mt-1 text-sm text-white/55">{item.detail}</p>
+          <p className="mt-1 text-sm text-[#6e6e73]">{item.detail}</p>
         </Link>
       ))}
     </div>

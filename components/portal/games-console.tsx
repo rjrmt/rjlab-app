@@ -21,7 +21,7 @@ export function GamesConsole() {
         />
         <div>
           <h1 className="text-3xl font-semibold tracking-[-0.03em]">Games</h1>
-          <p className="mt-2 max-w-xl text-sm leading-6 text-white/60">
+          <p className="mt-2 max-w-xl text-sm leading-6 text-[#6e6e73]">
             Launch Laly Live from the room, or pin a one-off link on this board. Lasting titles are added in lib/games.ts.
           </p>
         </div>

@@ -56,11 +56,11 @@ export function Newspaper() {
 
   return (
     <div className="mx-auto grid max-w-6xl gap-8">
-      <header className="border-y border-white/80 py-6 text-center">
-        <p className="text-[12px] font-medium tracking-[0.16em] text-[#D4D4D8] uppercase">
+      <header className="border-y border-black/10 py-6 text-center">
+        <p className="text-[12px] font-medium tracking-[0.16em] text-[#6e6e73] uppercase">
           {editionDate(paper?.updatedAt)} · Fort Lauderdale edition
         </p>
-        <h1 className="font-news mt-2 text-[44px] leading-none tracking-[-0.03em] text-[#F6F1EA] sm:text-[64px]">
+        <h1 className="font-semibold mt-2 text-[44px] leading-none tracking-[-0.03em] text-[#1d1d1f] sm:text-[64px]">
           The RJ Lab Paper
         </h1>
         <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
@@ -80,7 +80,7 @@ export function Newspaper() {
             aria-checked={filter === item.id}
             className={cn(
               "h-11 rounded-full px-4 text-[15px]",
-              filter === item.id ? "bg-[#F4EDE4] text-[#121218]" : "bg-white/6 text-white/80",
+              filter === item.id ? "bg-[#0071e3] text-white" : "bg-black/5 text-[#6e6e73]",
             )}
             onClick={() => setFilter(item.id)}
           >
@@ -105,8 +105,8 @@ export function Newspaper() {
               <span className="text-[11px] font-semibold tracking-[0.18em] text-[#A1A1AA] uppercase">
                 Lead cover · {labelFor(lead.section)}
               </span>
-              <span className="font-news text-[32px] leading-[1.12] tracking-[-0.03em] text-[#F6F1EA] sm:text-[40px]">{lead.title}</span>
-              {lead.excerpt ? <span className="line-clamp-4 text-[17px] leading-7 text-[#D4D4D8]">{lead.excerpt}</span> : null}
+              <span className="font-semibold text-[32px] leading-[1.12] tracking-[-0.03em] text-[#1d1d1f] sm:text-[40px]">{lead.title}</span>
+              {lead.excerpt ? <span className="line-clamp-4 text-[17px] leading-7 text-[#6e6e73]">{lead.excerpt}</span> : null}
               <span className="text-[13px] text-[#A1A1AA]">
                 {lead.source}
                 {lead.publishedAt ? ` · ${formatWhen(lead.publishedAt)} ET` : ""}
@@ -122,8 +122,8 @@ export function Newspaper() {
       {filter === "saved" ? null : <div className={cn("grid gap-10", filter === "all" && "lg:grid-cols-3")}>
         {columns.map((section) => (
           <section key={section.id} aria-label={section.label}>
-            <div className="border-t-2 border-white/80 pt-3">
-              <h2 className="font-news text-[28px] tracking-[-0.03em]">{section.label}</h2>
+            <div className="border-t-2 border-black/10 pt-3">
+              <h2 className="font-semibold text-[28px] tracking-[-0.03em]">{section.label}</h2>
               <p className="mt-1 text-[13px] text-[#A1A1AA]">{section.kicker}</p>
             </div>
             {section.stories.length === 0 ? (
@@ -140,7 +140,7 @@ export function Newspaper() {
                             {item.source}
                             {item.publishedAt ? ` · ${formatWhen(item.publishedAt)} ET` : ""}
                           </span>
-                          <span className="font-news mt-1 block text-[18px] leading-6 tracking-[-0.02em] text-[#F6F1EA]">{item.title}</span>
+                          <span className="font-semibold mt-1 block text-[18px] leading-6 tracking-[-0.02em] text-[#1d1d1f]">{item.title}</span>
                         </span>
                       </button>
                       <Bookmark on={reading.has(item.url)} onClick={() => void reading.toggle(item)} compact />
@@ -168,25 +168,25 @@ export function NewsPreview() {
 
   return (
     <div className="glass-card overflow-hidden rounded-[28px] bg-[#141210]">
-      <div className="flex items-end justify-between gap-3 border-b border-white/10 px-5 py-4">
+      <div className="flex items-end justify-between gap-3 border-b border-black/8 px-5 py-4">
         <div>
           <p className="text-[11px] font-semibold tracking-[0.16em] text-[#A1A1AA] uppercase">Fort Lauderdale edition</p>
-          <h2 className="font-news text-[28px] tracking-[-0.03em]">The RJ Lab Paper</h2>
+          <h2 className="font-semibold text-[28px] tracking-[-0.03em]">The RJ Lab Paper</h2>
         </div>
-        <Link href="/portal/news" className="grid h-11 place-items-center rounded-full px-3 text-[13px] text-[#F6F1EA]">
+        <Link href="/portal/news" className="grid h-11 place-items-center rounded-full px-3 text-[13px] text-[#1d1d1f]">
           Open
         </Link>
       </div>
-      {loading && !paper ? <div className="h-28 animate-pulse bg-white/6" /> : null}
+      {loading && !paper ? <div className="h-28 animate-pulse bg-black/5" /> : null}
       {error && !paper ? <p className="px-5 py-4 text-[15px] text-[#FFE9A0]">The paper link dropped.</p> : null}
-      <ul className="grid gap-px bg-white/8 sm:grid-cols-3">
+      <ul className="grid gap-px bg-black/5 sm:grid-cols-3">
         {leads.map((row) => (
           <li key={row.section.id} className="bg-[#141210]">
             <Link href="/portal/news" className="block">
               {row.story ? <StoryMedia story={row.story} className="h-28" /> : null}
               <span className="block px-4 py-3">
                 <span className="text-[11px] font-semibold tracking-[0.16em] text-[#A1A1AA] uppercase">{row.section.label}</span>
-                <span className="font-news mt-1 block text-[16px] leading-5 text-[#F6F1EA]">{row.story?.title}</span>
+                <span className="font-semibold mt-1 block text-[16px] leading-5 text-[#1d1d1f]">{row.story?.title}</span>
               </span>
             </Link>
           </li>
@@ -231,7 +231,7 @@ function Reader({
 }) {
   return (
     <Dialog open={story !== null} onOpenChange={(open) => { if (!open) onClose() }}>
-      <DialogContent className="max-h-[min(92dvh,920px)] overflow-y-auto bg-[#0c0b0a] p-0 sm:max-w-3xl [&_[data-slot=dialog-close]]:bg-black/55 [&_[data-slot=dialog-close]]:text-white">
+      <DialogContent className="max-h-[min(92dvh,920px)] overflow-y-auto bg-white p-0 sm:max-w-3xl [&_[data-slot=dialog-close]]:bg-black/55 [&_[data-slot=dialog-close]]:text-white">
         {story ? <ReaderBody key={story.id} story={story} saved={saved} onSave={onSave} /> : null}
       </DialogContent>
     </Dialog>
@@ -284,10 +284,10 @@ function ReaderBody({ story, saved, onSave }: { story: NewsStory; saved: boolean
             {story.source}
             {story.publishedAt ? ` · ${formatWhen(story.publishedAt)} ET` : ""}
           </p>
-          <DialogTitle className="font-news text-[32px] leading-[1.15] font-medium tracking-[-0.03em] text-[#F6F1EA] sm:text-[40px]">
+          <DialogTitle className="text-[32px] leading-[1.15] font-semibold tracking-[-0.022em] text-[#1d1d1f] sm:text-[40px]">
             {story.title}
           </DialogTitle>
-          <DialogDescription className="font-news text-[18px] leading-7 text-[#D4D4D8]">
+          <DialogDescription className="text-[18px] leading-7 font-normal text-[#6e6e73]">
             {story.excerpt || "No excerpt in the feed."}
           </DialogDescription>
           <Bookmark on={saved} onClick={onSave} />
@@ -296,7 +296,7 @@ function ReaderBody({ story, saved, onSave }: { story: NewsStory; saved: boolean
         {article && article.paragraphs.length > 0 ? (
           <div className="grid gap-5">
             {article.paragraphs.map((paragraph) => (
-              <p key={paragraph.slice(0, 48)} className="font-news text-[18px] leading-8 text-[#E7E2DA]">
+              <p key={paragraph.slice(0, 48)} className="text-[17px] leading-7 font-normal text-[#6e6e73]">
                 {paragraph}
               </p>
             ))}
@@ -310,7 +310,7 @@ function ReaderBody({ story, saved, onSave }: { story: NewsStory; saved: boolean
             href={story.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-[15px] text-[#A1A1AA] underline-offset-4 hover:text-white hover:underline"
+            className="text-[15px] text-[#A1A1AA] underline-offset-4 hover:text-[#1d1d1f] hover:underline"
           >
             Open original
           </a>
@@ -329,10 +329,10 @@ function FeedNotes({ feeds }: { feeds: NewsPaper["feeds"] }) {
 function PaperSkeleton() {
   return (
     <div className="grid gap-4">
-      <div className="h-72 animate-pulse rounded-[28px] bg-white/6" />
+      <div className="h-72 animate-pulse rounded-[28px] bg-black/5" />
       <div className="grid gap-4 lg:grid-cols-3">
         {NEWS_SECTIONS.map((section) => (
-          <div key={section.id} className="h-48 animate-pulse rounded-3xl bg-white/6" />
+          <div key={section.id} className="h-48 animate-pulse rounded-3xl bg-black/5" />
         ))}
       </div>
     </div>
@@ -427,7 +427,7 @@ function Bookmark({ on, onClick, compact = false }: { on: boolean; onClick: () =
       type="button"
       aria-pressed={on}
       aria-label={on ? "Remove from reading list" : "Save to Reading List"}
-      className={cn("h-11 rounded-full px-4 text-[13px] font-semibold", on ? "bg-[#F5F5F7] text-[#121214]" : "bg-white/8 text-[#F5F5F7]")}
+      className={cn("h-11 rounded-full px-4 text-[13px] font-semibold", on ? "bg-[#1d1d1f] text-white" : "bg-black/5 text-[#1d1d1f]")}
       onClick={(event) => {
         event.stopPropagation()
         onClick()
@@ -446,7 +446,7 @@ function SavedList({ rows, onOpen, onRemove }: { rows: SavedRow[]; onOpen: (row:
         <li key={row.url} className="grid items-center gap-3 rounded-[22px] bg-white/4 p-3 sm:grid-cols-[1fr_auto]">
           <button type="button" className="text-left" onClick={() => onOpen(row)}>
             <span className="text-[12px] text-[#A1A1AA]">{row.source || "Saved"}</span>
-            <span className="font-news mt-1 block text-[20px] leading-6 text-[#F6F1EA]">{row.title}</span>
+            <span className="font-semibold mt-1 block text-[20px] leading-6 text-[#1d1d1f]">{row.title}</span>
           </button>
           <Bookmark on onClick={() => onRemove(row)} compact />
         </li>

@@ -1,18 +1,21 @@
-import { Suspense } from "react"
-import { connection } from "next/server"
+import type { Metadata } from "next"
 
-import { FrontPage } from "@/components/public/front-page"
-import { publicGames } from "@/lib/games"
+import { PortfolioHome } from "@/components/portfolio/portfolio-home"
 
-export default function HomePage() {
-  return (
-    <Suspense fallback={<div className="apple-canvas min-h-dvh" />}>
-      <HomeBody />
-    </Suspense>
-  )
+export const metadata: Metadata = {
+  title: { absolute: "RJ Ramautar" },
+  description:
+    "IT project manager in Fort Lauderdale. Brand activations at Laly Agency, campus systems at Fort Lauderdale High School, and a private desk behind the lock.",
+  openGraph: {
+    title: "RJ Ramautar",
+    description:
+      "An x-ray of the work: Laly activations, FLHS systems, and eleven years from the repair bench to the room.",
+    url: "https://rjlab.app",
+    siteName: "RJ Ramautar",
+    type: "website",
+  },
 }
 
-async function HomeBody() {
-  await connection()
-  return <FrontPage games={publicGames()} />
+export default function HomePage() {
+  return <PortfolioHome />
 }

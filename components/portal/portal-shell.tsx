@@ -59,10 +59,10 @@ export function PortalShell({ children }: { children: ReactNode }) {
 
   return (
     <div data-display={portal.mode} className="apple-canvas cc-root min-h-dvh text-foreground lg:pl-[248px]">
-      <aside className="fixed inset-y-4 left-4 z-30 hidden w-[220px] flex-col rounded-[28px] border border-white/10 bg-white/5 p-3 backdrop-blur-2xl lg:flex">
+      <aside className="fixed inset-y-4 left-4 z-30 hidden w-[220px] flex-col rounded-[22px] border border-black/5 bg-white p-3 shadow-[0_10px_30px_rgba(0,0,0,0.05)] lg:flex">
         <Link href="/portal" className="px-3 py-2">
-          <p className="text-sm font-semibold tracking-tight">RJ Lab</p>
-          <p className="text-xs text-white/45">Fort Lauderdale</p>
+          <p className="text-sm font-semibold tracking-tight">RJ</p>
+          <p className="text-xs text-[#6e6e73]">Fort Lauderdale</p>
         </Link>
         <nav className="mt-3 grid gap-1" aria-label="Command center">
           {SIDEBAR.map((item) => {
@@ -74,7 +74,7 @@ export function PortalShell({ children }: { children: ReactNode }) {
                 href={item.href}
                 className={cn(
                   "relative flex h-11 items-center gap-3 rounded-2xl px-3 text-[15px]",
-                  active ? "text-[#121218]" : "text-white/80 hover:bg-white/6",
+                  active ? "text-white" : "text-[#6e6e73] hover:bg-black/5",
                 )}
               >
                 {active ? <ActivePill layoutId="desk-pill" reduce={Boolean(reduce)} radius="rounded-2xl" /> : null}
@@ -88,13 +88,13 @@ export function PortalShell({ children }: { children: ReactNode }) {
         </nav>
       </aside>
 
-      <header className="cc-chrome sticky top-0 z-20 border-b border-white/10 bg-[#0B0B0F]/70 px-4 py-3 backdrop-blur-2xl">
+      <header className="cc-chrome sticky top-0 z-20 border-b border-black/5 bg-[#f5f5f7]/80 px-4 py-3 backdrop-blur-xl">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2">
           <div className="mr-auto lg:hidden">
             <p className="text-sm font-semibold">RJ Lab</p>
-            <p className="text-xs text-white/45">{MODE_LABEL[portal.mode]}</p>
+            <p className="text-xs text-[#6e6e73]">{MODE_LABEL[portal.mode]}</p>
           </div>
-          <div role="radiogroup" aria-label="Display mode" className="grid grid-cols-4 rounded-full bg-white/6 p-1">
+          <div role="radiogroup" aria-label="Display mode" className="grid grid-cols-4 rounded-full bg-black/5 p-1">
             {CHOICES.map((option) => {
               const active = portal.choice === option.id
               return (
@@ -105,11 +105,11 @@ export function PortalShell({ children }: { children: ReactNode }) {
                   aria-checked={active}
                   className={cn(
                     "relative h-11 rounded-full px-2.5 text-[13px] sm:px-3",
-                    active ? "text-[#121218]" : "text-white/75",
+                    active ? "text-[#1d1d1f]" : "text-[#6e6e73]",
                   )}
                   onClick={() => portal.choose(option.id)}
                 >
-                  {active ? <ActivePill layoutId="mode-pill" reduce={Boolean(reduce)} radius="rounded-full" /> : null}
+                  {active ? <ActivePill layoutId="mode-pill" reduce={Boolean(reduce)} radius="rounded-full" tone="white" /> : null}
                   <span className="relative z-10">{option.label}</span>
                 </button>
               )
@@ -139,7 +139,7 @@ export function PortalShell({ children }: { children: ReactNode }) {
       </header>
 
       {portal.state.example && !night ? (
-        <p className="border-b border-[#FFB347]/20 bg-[#FFB347]/8 px-4 py-2 text-xs text-[#FFD7A1]">
+        <p className="border-b border-[#0071e3]/20 bg-[#0071e3]/10 px-4 py-2 text-xs text-[#1d1d1f]">
           Starter board. Neo, Ops, and Ace replace it when they post to the briefing webhook.
         </p>
       ) : null}
@@ -171,7 +171,7 @@ export function PortalShell({ children }: { children: ReactNode }) {
               href={item.href}
               className={cn(
                 "relative flex h-12 flex-col items-center justify-center gap-0.5 rounded-[22px] text-[11px]",
-                active ? "text-[#121218]" : "text-white/80",
+                active ? "text-white" : "text-[#6e6e73]",
               )}
             >
               {active ? <ActivePill layoutId="tab-pill" reduce={Boolean(reduce)} radius="rounded-[22px]" /> : null}
@@ -187,7 +187,8 @@ export function PortalShell({ children }: { children: ReactNode }) {
   )
 }
 
-function ActivePill({ layoutId, reduce, radius }: { layoutId: string; reduce: boolean; radius: string }) {
-  if (reduce) return <span className={cn("absolute inset-0 bg-[#F4EDE4]", radius)} />
-  return <motion.span layoutId={layoutId} className={cn("absolute inset-0 bg-[#F4EDE4]", radius)} transition={{ type: "spring", stiffness: 420, damping: 34 }} />
+function ActivePill({ layoutId, reduce, radius, tone = "blue" }: { layoutId: string; reduce: boolean; radius: string; tone?: "blue" | "white" }) {
+  const fill = tone === "white" ? "bg-white shadow-sm" : "bg-[#0071e3]"
+  if (reduce) return <span className={cn("absolute inset-0", fill, radius)} />
+  return <motion.span layoutId={layoutId} className={cn("absolute inset-0", fill, radius)} transition={{ type: "spring", stiffness: 420, damping: 34 }} />
 }

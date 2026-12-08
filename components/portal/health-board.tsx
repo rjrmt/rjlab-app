@@ -81,10 +81,10 @@ export function HealthBoard({
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-[11px] font-semibold tracking-[0.18em] text-[#A1A1AA] uppercase">Health</p>
-          <h1 className="mt-1 text-[34px] leading-none font-semibold tracking-[-0.03em] text-[#F5F5F7]">Today</h1>
+          <h1 className="mt-1 text-[34px] leading-none font-semibold tracking-[-0.03em] text-[#1d1d1f]">Today</h1>
         </div>
         <div className="flex flex-col items-start gap-2 sm:items-end">
-          <span className="inline-flex h-8 items-center rounded-full bg-white/8 px-3 text-[11px] font-semibold tracking-[0.14em] text-[#D4D4D8] uppercase">
+          <span className="inline-flex h-8 items-center rounded-full bg-black/5 px-3 text-[11px] font-semibold tracking-[0.14em] text-[#6e6e73] uppercase">
             {live ? `Whoop · ${daily?.day}` : health.sample ? "Sample mode" : "Synced"}
           </span>
           <div className="flex flex-wrap gap-2">
@@ -107,12 +107,12 @@ export function HealthBoard({
       </header>
 
       {whoopNotice === "setup" ? (
-        <p className="rounded-2xl bg-white/6 px-4 py-3 text-[15px] leading-6 text-[#D4D4D8]">
+        <p className="rounded-2xl bg-black/5 px-4 py-3 text-[15px] leading-6 text-[#6e6e73]">
           Whoop is not configured yet. Add WHOOP_CLIENT_ID and WHOOP_CLIENT_SECRET, then connect.
         </p>
       ) : null}
       {whoopNotice === "connected" ? (
-        <p className="rounded-2xl bg-[#00E38C]/12 px-4 py-3 text-[15px] leading-6 text-[#B8F5D8]">Whoop is connected.</p>
+        <p className="rounded-2xl bg-[#00E38C]/12 px-4 py-3 text-[15px] leading-6 text-[#248a3d]">Whoop is connected.</p>
       ) : null}
       {reauth ? <p className="text-[13px] leading-5 text-[#A1A1AA]">Connected — re-authenticate when session expires.</p> : null}
       {whoopNotice === "error" ? (
@@ -207,7 +207,7 @@ function Gauge({ label, detail, ring }: { label: string; detail: string; ring: R
     <div className="grid justify-items-center gap-2 text-center">
       <div className="w-full max-w-[148px]">{ring}</div>
       <p className="text-[11px] font-semibold tracking-[0.14em] text-[#A1A1AA] uppercase">{label}</p>
-      <p className="text-[13px] text-[#D4D4D8]">{detail}</p>
+      <p className="text-[13px] text-[#6e6e73]">{detail}</p>
     </div>
   )
 }
@@ -216,7 +216,7 @@ function Vital({ label, value, unit }: { label: string; value: string; unit: str
   return (
     <div className="rounded-[22px] bg-white/4 px-4 py-4">
       <p className="text-[11px] font-semibold tracking-[0.16em] text-[#A1A1AA] uppercase">{label}</p>
-      <p className="nums mt-2 text-[28px] leading-none font-semibold tracking-[-0.03em] text-[#F5F5F7]">
+      <p className="nums mt-2 text-[28px] leading-none font-semibold tracking-[-0.03em] text-[#1d1d1f]">
         {value}
         <span className="ml-1 text-[13px] font-medium text-[#A1A1AA]">{unit}</span>
       </p>
@@ -237,9 +237,9 @@ function SleepStagesBar({ stages, hours }: { stages: SleepStages | null; hours: 
     <div className="mt-3 rounded-[22px] bg-white/4 px-4 py-4">
       <div className="flex items-baseline justify-between gap-3">
         <p className="text-[11px] font-semibold tracking-[0.16em] text-[#A1A1AA] uppercase">Sleep stages</p>
-        <p className="nums text-[13px] text-[#D4D4D8]">{hours == null ? "—" : `${hours}h in bed`}</p>
+        <p className="nums text-[13px] text-[#6e6e73]">{hours == null ? "—" : `${hours}h in bed`}</p>
       </div>
-      <div className="mt-3 flex h-3 overflow-hidden rounded-full bg-white/8" aria-hidden>
+      <div className="mt-3 flex h-3 overflow-hidden rounded-full bg-black/5" aria-hidden>
         {stages && total > 0
           ? STAGE_TONES.map((stage) => (
               <span key={stage.key} style={{ width: `${(stages[stage.key] / total) * 100}%`, background: stage.color }} />
@@ -248,10 +248,10 @@ function SleepStagesBar({ stages, hours }: { stages: SleepStages | null; hours: 
       </div>
       <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
         {STAGE_TONES.map((stage) => (
-          <li key={stage.key} className="text-[13px] text-[#D4D4D8]">
+          <li key={stage.key} className="text-[13px] text-[#6e6e73]">
             <span className="mr-2 inline-block size-2 rounded-full" style={{ background: stage.color }} />
             {stage.label}
-            <span className="nums ml-2 text-[#F5F5F7]">{stages ? `${stages[stage.key].toFixed(1)}h` : "—"}</span>
+            <span className="nums ml-2 text-[#1d1d1f]">{stages ? `${stages[stage.key].toFixed(1)}h` : "—"}</span>
           </li>
         ))}
       </ul>

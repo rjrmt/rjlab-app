@@ -38,11 +38,11 @@ export function Dashboard() {
   return (
     <div className="mx-auto grid min-w-0 max-w-6xl gap-8">
       <AmbientHero priority>
-        <p className="text-sm font-medium text-[#FFB347]">Fort Lauderdale</p>
-        <h1 className="mt-1 max-w-xl text-4xl font-semibold tracking-[-0.04em] text-white sm:text-5xl">
+        <p className="text-sm font-medium text-[#6e6e73]">Fort Lauderdale</p>
+        <h1 className="mt-1 max-w-xl text-4xl font-semibold tracking-[-0.04em] text-[#1d1d1f] sm:text-5xl">
           {greetingFor(portal.now)}, RJ
         </h1>
-        <p className="mt-2 max-w-md text-sm text-white/75">One desk. Clear sections. South Florida light.</p>
+        <p className="mt-2 max-w-md text-sm text-[#6e6e73]">One desk. Clear sections. South Florida light.</p>
         <div className="mt-4">
           <WeatherPill
             temp={weather?.ok ? Math.round(weather.tempF ?? 0) : null}
@@ -58,7 +58,7 @@ export function Dashboard() {
           <HudFrame className="p-5 lg:col-span-3">
             <p className="text-sm font-medium">Now & next</p>
             <ul className="mt-4 grid gap-3">
-              {open.length === 0 ? <li className="text-sm text-white/55">Nothing open. Capture one below.</li> : null}
+              {open.length === 0 ? <li className="text-sm text-[#6e6e73]">Nothing open. Capture one below.</li> : null}
               {open.map((item, index) => (
                 <li key={item.id}>
                   <PrivateVeil on={privacy && item.sensitive}>
@@ -67,10 +67,10 @@ export function Dashboard() {
                       className="flex w-full items-start gap-3 text-left"
                       onClick={() => void portal.mutate({ action: "toggle-priority", id: item.id })}
                     >
-                      <span className="nums mt-0.5 text-sm text-[#FFB347]">{index + 1}</span>
+                      <span className="nums mt-0.5 text-sm text-[#6e6e73]">{index + 1}</span>
                       <span>
                         <span className="block text-base font-medium">{item.title}</span>
-                        {item.detail ? <span className="mt-0.5 block text-sm text-white/50">{item.detail}</span> : null}
+                        {item.detail ? <span className="mt-0.5 block text-sm text-[#6e6e73]">{item.detail}</span> : null}
                       </span>
                     </button>
                   </PrivateVeil>
@@ -81,13 +81,13 @@ export function Dashboard() {
           <HudFrame className="p-5 lg:col-span-2">
             <p className="text-sm font-medium">Timeline</p>
             <ol className="mt-4 grid gap-3">
-              {nextBlocks.length === 0 ? <li className="text-sm text-white/55">No blocks today.</li> : null}
+              {nextBlocks.length === 0 ? <li className="text-sm text-[#6e6e73]">No blocks today.</li> : null}
               {nextBlocks.map((item) => (
                 <li key={item.id} className="grid grid-cols-[4.5rem_1fr] gap-2">
-                  <span className="nums text-sm text-[#FFB347]">{item.time}</span>
+                  <span className="nums text-sm text-[#6e6e73]">{item.time}</span>
                   <span>
                     <span className="block text-sm font-medium">{item.title}</span>
-                    {item.place ? <span className="text-xs text-white/45">{item.place}</span> : null}
+                    {item.place ? <span className="text-xs text-[#86868b]">{item.place}</span> : null}
                   </span>
                 </li>
               ))}
@@ -97,11 +97,11 @@ export function Dashboard() {
             <p className="text-sm font-medium">Laly watches</p>
             <PrivateVeil on={privacy}>
               <ul className="mt-4 grid gap-3">
-                {watches.length === 0 ? <li className="text-sm text-white/55">No active watches.</li> : null}
+                {watches.length === 0 ? <li className="text-sm text-[#6e6e73]">No active watches.</li> : null}
                 {watches.map((item) => (
                   <li key={item.id} className="flex items-center justify-between gap-3">
                     <span className="text-sm">{item.label}</span>
-                    <span className="rounded-full bg-white/8 px-2.5 py-1 text-xs capitalize text-white/70">{item.status}</span>
+                    <span className="rounded-full bg-black/5 px-2.5 py-1 text-xs capitalize text-[#6e6e73]">{item.status}</span>
                   </li>
                 ))}
               </ul>
@@ -121,18 +121,18 @@ export function Dashboard() {
             <div className="grid gap-4 sm:grid-cols-[auto_1fr] sm:items-center">
               <RecoveryRing value={health.recovery} />
               <div>
-                <p className="text-sm text-white/50">Recovery</p>
+                <p className="text-sm text-[#6e6e73]">Recovery</p>
                 <p className="mt-1 text-lg font-semibold">
                   {health.sample ? "Sample readiness" : "Today's readiness"}
                 </p>
-                <p className="mt-1 text-sm text-white/55">
+                <p className="mt-1 text-sm text-[#6e6e73]">
                   Sleep {health.sleepHours ?? "—"}h · {health.steps?.toLocaleString("en-US") ?? "—"} steps
                 </p>
               </div>
             </div>
           </PrivateVeil>
           {health.sample ? (
-            <p className="mt-3 text-xs text-[#FFB347]">{HEALTH_SAMPLE_LABEL}</p>
+            <p className="mt-3 text-xs text-[#6e6e73]">{HEALTH_SAMPLE_LABEL}</p>
           ) : null}
           </div>
         </Link>
@@ -193,9 +193,9 @@ export function Dashboard() {
             <p className="text-sm font-medium">Savings</p>
             <PrivateVeil on={privacy}>
               <p className="nums mt-3 text-3xl font-semibold">{money.format(state.savings.current)}</p>
-              <p className="text-sm text-white/50">of {money.format(state.savings.goal)} · {state.savings.targetLabel}</p>
+              <p className="text-sm text-[#6e6e73]">of {money.format(state.savings.goal)} · {state.savings.targetLabel}</p>
               <div className="mt-4 h-2 overflow-hidden rounded-full bg-white/10">
-                <div className="h-full rounded-full bg-[#2DD4BF]" style={{ width: `${ratio * 100}%` }} />
+                <div className="h-full rounded-full bg-[#0A84FF]" style={{ width: `${ratio * 100}%` }} />
               </div>
             </PrivateVeil>
           </HudFrame>
@@ -204,10 +204,10 @@ export function Dashboard() {
             {workshop ? (
               <>
                 <p className="mt-3 text-lg font-semibold">{workshop.title}</p>
-                <p className="mt-1 text-sm text-white/55">{workshop.when}</p>
+                <p className="mt-1 text-sm text-[#6e6e73]">{workshop.when}</p>
               </>
             ) : (
-              <p className="mt-3 text-sm text-white/55">No build queued.</p>
+              <p className="mt-3 text-sm text-[#6e6e73]">No build queued.</p>
             )}
           </HudFrame>
         </div>
@@ -242,8 +242,8 @@ function Section({
   return (
     <section className="grid min-w-0 gap-3">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-sm font-semibold tracking-tight text-white/70">{title}</h2>
-        <Link href={href} className="inline-flex items-center gap-1 text-xs text-white/45">
+        <h2 className="text-sm font-semibold tracking-tight text-[#6e6e73]">{title}</h2>
+        <Link href={href} className="inline-flex items-center gap-1 text-xs text-[#86868b]">
           {action}
           <ArrowUpRight className="size-3.5" />
         </Link>
@@ -255,9 +255,9 @@ function Section({
 
 function WeatherPill({ temp, summary }: { temp: number | null; summary: string }) {
   return (
-    <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/6 px-3 py-2 backdrop-blur-xl">
-      <span className="nums text-sm font-semibold text-[#FFB347]">{temp == null ? "—" : `${temp}°`}</span>
-      <span className="text-sm text-white/70">{summary}</span>
+    <div className="inline-flex items-center gap-2 rounded-full border border-black/8 bg-black/5 px-3 py-2 backdrop-blur-xl">
+      <span className="nums text-sm font-semibold text-[#6e6e73]">{temp == null ? "—" : `${temp}°`}</span>
+      <span className="text-sm text-[#6e6e73]">{summary}</span>
     </div>
   )
 }

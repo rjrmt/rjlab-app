@@ -10,15 +10,15 @@ export function LifestyleBoard({ initialPlaylist }: { initialPlaylist?: string }
   return (
     <div className="mx-auto grid max-w-6xl gap-8">
       <header>
-        <p className="text-sm font-medium text-[#FFB347]">Fort Lauderdale</p>
-        <h1 className="mt-1 text-[34px] font-semibold tracking-[-0.03em] text-[#F5F5F7]">Lifestyle</h1>
-        <p className="mt-2 max-w-xl text-[17px] leading-7 text-[#D4D4D8]">
+        <p className="text-sm font-medium text-[#6e6e73]">Fort Lauderdale</p>
+        <h1 className="mt-1 text-[34px] font-semibold tracking-[-0.03em] text-[#1d1d1f]">Lifestyle</h1>
+        <p className="mt-2 max-w-xl text-[17px] leading-7 text-[#6e6e73]">
           A short menu so the day does not stall. Suggestions, not reservations.
         </p>
       </header>
       <SoundtrackPlayer initialPlaylist={initialPlaylist} />
       <section className="grid gap-4">
-        <h2 className="text-sm font-semibold text-white/70">Meals</h2>
+        <h2 className="text-sm font-semibold text-[#6e6e73]">Meals</h2>
         <div className="grid gap-4 md:grid-cols-3">
           {MEAL_PICKS.map((meal) => (
             <PhotoCard
@@ -35,7 +35,7 @@ export function LifestyleBoard({ initialPlaylist }: { initialPlaylist?: string }
         </div>
       </section>
       <section className="grid gap-4">
-        <h2 className="text-sm font-semibold text-white/70">Date nights · RJ & Ines</h2>
+        <h2 className="text-sm font-semibold text-[#6e6e73]">Date nights · RJ & Ines</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           {DATE_PICKS.map((pick) => (
             <PhotoCard
@@ -56,7 +56,7 @@ export function LifestyleBoard({ initialPlaylist }: { initialPlaylist?: string }
               {dates.map((item) => (
                 <li key={item.id} className="text-sm">
                   <span className="font-medium">{item.title}</span>
-                  <span className="ml-2 text-white/45">{item.when}</span>
+                  <span className="ml-2 text-[#86868b]">{item.when}</span>
                 </li>
               ))}
             </ul>

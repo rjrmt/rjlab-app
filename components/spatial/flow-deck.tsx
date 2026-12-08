@@ -45,10 +45,10 @@ export function FlowDeck({ cards }: { cards: DeckCard[] }) {
   return (
     <div>
       <div className="mb-3 flex items-center justify-between gap-3">
-        <p className="font-mono text-[10px] tracking-[0.28em] text-white/50">SPATIAL STACK</p>
-        <p className="font-mono text-[10px] tracking-[0.16em] text-white/45">
+        <p className="font-mono text-[10px] tracking-[0.28em] text-[#6e6e73]">SPATIAL STACK</p>
+        <p className="font-mono text-[10px] tracking-[0.16em] text-[#86868b]">
           {active + 1} / {cards.length}
-          <span className="ml-2 text-white/70">{cards[active]?.label}</span>
+          <span className="ml-2 text-[#6e6e73]">{cards[active]?.label}</span>
         </p>
       </div>
       <div className="overflow-x-clip">
@@ -117,8 +117,8 @@ export function FlowDeck({ cards }: { cards: DeckCard[] }) {
             aria-current={cardIndex === active}
             className={`h-11 min-w-11 rounded-full px-3 font-mono text-[10px] tracking-[0.14em] ${
               cardIndex === active
-                ? "bg-[#F4EDE4] text-[#121218]"
-                : "border border-white/10 text-white/65"
+                ? "bg-white text-black"
+                : "border border-black/8 text-[#6e6e73]"
             }`}
             onClick={() => go(cardIndex)}
           >

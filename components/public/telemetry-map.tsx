@@ -108,7 +108,7 @@ export function TelemetryMap({ quakes }: { quakes: Quake[] }) {
           </g>
         </g>
       </svg>
-      <div className="absolute top-2 left-2 font-mono text-[10px] tracking-[0.18em] text-white/60">
+      <div className="absolute top-2 left-2 font-mono text-[10px] tracking-[0.18em] text-[#6e6e73]">
         {FORT_LAUDERDALE.lat.toFixed(2)}°N {Math.abs(FORT_LAUDERDALE.lon).toFixed(2)}°W
       </div>
       <div className="absolute right-2 bottom-2 flex gap-1">
@@ -151,14 +151,14 @@ function MapCard({
   return (
     <div className="absolute bottom-14 left-2 max-w-[280px] border border-cyan-200/20 bg-[#0c121a]/95 p-3 text-sm">
       <p className="font-medium">{title}</p>
-      <p className="mt-1 text-white/65">{body}</p>
+      <p className="mt-1 text-[#6e6e73]">{body}</p>
       <div className="mt-2 flex gap-3 text-xs">
         {href ? (
-          <a className="text-[#F4EDE4] underline-offset-2 hover:underline" href={href} target="_blank" rel="noopener noreferrer">
+          <a className="text-[#0A84FF] underline-offset-2 hover:underline" href={href} target="_blank" rel="noopener noreferrer">
             USGS
           </a>
         ) : null}
-        <button type="button" className="text-white/55" onClick={onClose}>
+        <button type="button" className="text-[#6e6e73]" onClick={onClose}>
           Close
         </button>
       </div>

@@ -14,20 +14,19 @@ export function HudFrame({
 
 export function Kicker({
   children,
-  tone = "cyan",
 }: {
   children: ReactNode
   tone?: "cyan" | "amber"
 }) {
   return (
-    <p className={cn("text-[13px] font-medium", tone === "amber" ? "text-[#FFB347]" : "text-white/50")}>{children}</p>
+    <p className="text-[13px] font-medium text-[#6e6e73]">{children}</p>
   )
 }
 
 export function StatusDot({ live }: { live: boolean }) {
   return (
     <span
-      className={cn("size-2 rounded-full", live ? "bg-[#2DD4BF]" : "bg-[#FFB347]")}
+      className={cn("size-2 rounded-full", live ? "bg-[#30D158]" : "bg-[#8E8E93]")}
       aria-hidden
     />
   )
@@ -49,7 +48,7 @@ export function PrivateVeil({
         {children}
       </div>
       <div className="absolute inset-0 grid place-items-center">
-        <span className="text-xs font-medium text-[#FFB347]">{label}</span>
+        <span className="text-xs font-medium text-[#6e6e73]">{label}</span>
       </div>
     </div>
   )

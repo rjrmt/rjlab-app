@@ -24,18 +24,18 @@ export function FrontPage({ games }: { games: LabGame[] }) {
     <PublicShell>
       <main className="grid gap-6">
         <AmbientHero priority>
-          <p className="text-sm font-medium text-[#FFB347]">{greetingFor(clock)}</p>
+          <p className="text-sm font-medium text-[#EBEBF5]/60">{greetingFor(clock)}</p>
           <h1 className="mt-1 max-w-xl text-5xl font-semibold tracking-[-0.04em] text-white sm:text-6xl">RJ Lab</h1>
           <p className="mt-3 max-w-md text-sm leading-6 text-white/75">
             Projects and operations in Fort Lauderdale. The private desk stays behind the lock.
           </p>
           <div className="mt-5 flex flex-wrap items-center gap-3">
-            <Link href="/portal" className="inline-flex h-12 items-center gap-2 rounded-full bg-[#F4EDE4] px-5 text-sm font-medium text-[#121218] shadow-[inset_0_1px_0_rgba(255,255,255,0.7)]">
+            <Link href="/portal" className="inline-flex h-12 items-center gap-2 rounded-full bg-[#0A84FF] px-5 text-sm font-medium text-white">
               <Lock className="size-4" />
               Unlock portal
             </Link>
             <span className="rounded-full border border-white/20 bg-black/25 px-3 py-2 text-sm text-white backdrop-blur-xl">
-              <span className="nums font-semibold text-[#FFB347]">{temp}</span>
+              <span className="nums font-semibold text-[#EBEBF5]/60">{temp}</span>
               <span className="ml-2">{summary}</span>
             </span>
           </div>

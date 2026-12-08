@@ -99,7 +99,7 @@ export function QuickCapture() {
           onChange={(event) => setContent(event.target.value)}
           placeholder="Jot it before it leaves"
           aria-label="Quick capture"
-          className="h-12 border-0 bg-white/6 shadow-none"
+          className="h-12 border-0 bg-black/5 shadow-none"
           maxLength={280}
         />
         <Button type="submit" className="h-11 rounded-full px-4" disabled={pending}>
@@ -107,14 +107,14 @@ export function QuickCapture() {
         </Button>
       </form>
       <ul className="mt-3 grid gap-2">
-        {items.length === 0 ? <li className="text-[15px] text-white/55">Nothing parked. Two seconds is enough.</li> : null}
+        {items.length === 0 ? <li className="text-[15px] text-[#6e6e73]">Nothing parked. Two seconds is enough.</li> : null}
         {items.map((item) => (
           <li key={item.id}>
             <button type="button" className="flex min-h-11 w-full items-start gap-3 text-left" aria-pressed={item.done} onClick={() => void toggle(item)}>
               <span className={cn("mt-0.5 grid size-6 shrink-0 place-items-center rounded-full text-[12px]", item.done ? "bg-[#F5F5F7] text-[#121214]" : "ring-1 ring-white/25")}>
                 {item.done ? "✓" : ""}
               </span>
-              <span className={cn("text-[15px] leading-6", item.done && "text-white/45 line-through")}>{item.content}</span>
+              <span className={cn("text-[15px] leading-6", item.done && "text-[#86868b] line-through")}>{item.content}</span>
             </button>
           </li>
         ))}

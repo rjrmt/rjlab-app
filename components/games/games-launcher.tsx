@@ -63,20 +63,20 @@ export function GamesLauncher({
       {event ? (
         <p className="mt-2 border border-amber-200/30 bg-amber-200/10 px-2 py-1.5 text-sm">
           {event.title}
-          <span className="mt-0.5 block font-mono text-[10px] tracking-wide text-amber-100/70">{event.when}</span>
+          <span className="mt-0.5 block font-mono text-[10px] tracking-wide text-amber-700">{event.when}</span>
         </p>
       ) : (
-        <p className="mt-2 text-xs text-white/50">No live event posted. Launch links stay armed.</p>
+        <p className="mt-2 text-xs text-[#6e6e73]">No live event posted. Launch links stay armed.</p>
       )}
       <ul className="mt-3 grid gap-3">
         {games.map((game) => (
-          <li key={game.id} className="border border-white/8 bg-black/20 p-2.5">
+          <li key={game.id} className="border border-black/10 bg-[#f5f5f7] p-2.5">
             <div className="flex items-start justify-between gap-2">
               <div>
                 <p className="font-medium">{game.title}</p>
-                <p className="text-xs leading-5 text-white/60">{game.summary}</p>
+                <p className="text-xs leading-5 text-[#6e6e73]">{game.summary}</p>
               </div>
-              <span className="font-mono text-[10px] tracking-[0.16em] text-[#FFB347] uppercase">{game.status}</span>
+              <span className="font-mono text-[10px] tracking-[0.16em] text-[#6e6e73] uppercase">{game.status}</span>
             </div>
             <div className="mt-2 grid grid-cols-3 gap-1.5">
               {game.launches.map((launch) => (
@@ -99,7 +99,7 @@ export function GamesLauncher({
                 href={game.mirror}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-2 block font-mono text-[10px] tracking-wide text-white/45 hover:text-white/70"
+                className="mt-2 block font-mono text-[10px] tracking-wide text-[#86868b] hover:text-[#6e6e73]"
               >
                 Also · {hostOf(game.mirror)}
               </a>
@@ -107,18 +107,18 @@ export function GamesLauncher({
           </li>
         ))}
       </ul>
-      <div className="mt-3 border-t border-white/8 pt-3">
-        <p className="font-mono text-[10px] tracking-[0.22em] text-white/45">PINNED ON THIS BOARD</p>
+      <div className="mt-3 border-t border-black/10 pt-3">
+        <p className="font-mono text-[10px] tracking-[0.22em] text-[#86868b]">PINNED ON THIS BOARD</p>
         <PrivateVeil on={privacy}>
           {pinned.length === 0 ? (
-            <p className="mt-2 text-xs text-white/50">No extra games pinned. Permanent games belong in lib/games.ts.</p>
+            <p className="mt-2 text-xs text-[#6e6e73]">No extra games pinned. Permanent games belong in lib/games.ts.</p>
           ) : (
             <ul className="mt-2 grid gap-2">
               {pinned.map((game) => (
                 <li key={game.id} className="flex items-start justify-between gap-2 text-sm">
-                  <a href={game.href} target="_blank" rel="noopener noreferrer" className="hover:text-white/70">
+                  <a href={game.href} target="_blank" rel="noopener noreferrer" className="hover:text-[#6e6e73]">
                     <span className="block font-medium">{game.title}</span>
-                    <span className="font-mono text-[10px] text-white/45">{hostOf(game.href)}</span>
+                    <span className="font-mono text-[10px] text-[#86868b]">{hostOf(game.href)}</span>
                   </a>
                   <Button type="button" variant="ghost" className="h-9 px-2" onClick={() => void onRemove(game.id)}>
                     Remove

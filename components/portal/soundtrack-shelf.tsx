@@ -9,13 +9,13 @@ import { cn } from "@/lib/utils"
 
 export function SoundtrackShelf() {
   return (
-    <div className="glass-card min-w-0 rounded-[28px] bg-[#141214] p-4 sm:p-5">
+    <div className="glass-card min-w-0 rounded-[28px] p-4 sm:p-5">
       <div className="flex items-end justify-between gap-3 px-1">
         <div>
-          <p className="text-[11px] font-semibold tracking-[0.16em] text-[#A1A1AA] uppercase">Listen</p>
-          <h3 className="mt-1 text-[22px] font-semibold tracking-[-0.03em] text-[#F5F5F7]">Soundtracks</h3>
+          <p className="text-[11px] font-semibold tracking-[0.16em] text-[#6e6e73] uppercase">Listen</p>
+          <h3 className="mt-1 text-[22px] font-semibold tracking-[-0.03em] text-[#1d1d1f]">Soundtracks</h3>
         </div>
-        <Link href="/portal/lifestyle#soundtracks" className="grid h-11 place-items-center rounded-full px-3 text-[15px] text-[#F5F5F7]">
+        <Link href="/portal/lifestyle#soundtracks" className="grid h-11 place-items-center rounded-full px-3 text-[15px] text-[#0071e3]">
           Open
         </Link>
       </div>
@@ -24,8 +24,8 @@ export function SoundtrackShelf() {
           <li key={playlist.id} className="w-[148px] shrink-0 snap-start">
             <Link href={`/portal/lifestyle?playlist=${playlist.id}#soundtracks`} className="block">
               <Cover playlist={playlist} />
-              <p className="mt-2 line-clamp-2 text-[15px] leading-5 font-semibold tracking-[-0.02em] text-[#F5F5F7]">{playlist.title}</p>
-              <p className="mt-0.5 text-[13px] text-[#A1A1AA]">{playlist.mood}</p>
+              <p className="mt-2 line-clamp-2 text-[15px] leading-5 font-semibold tracking-[-0.02em] text-[#1d1d1f]">{playlist.title}</p>
+              <p className="mt-0.5 text-[13px] text-[#6e6e73]">{playlist.mood}</p>
             </Link>
           </li>
         ))}
@@ -50,9 +50,9 @@ export function SoundtrackPlayer({ initialPlaylist }: { initialPlaylist?: string
   return (
     <section id="soundtracks" className="grid gap-4" aria-label="Soundtracks and playlists">
       <div>
-        <p className="text-[11px] font-semibold tracking-[0.16em] text-[#A1A1AA] uppercase">Listen</p>
-        <h2 className="mt-1 text-[28px] font-semibold tracking-[-0.03em] text-[#F5F5F7]">Soundtracks</h2>
-        <p className="mt-1 max-w-xl text-[15px] leading-6 text-[#D4D4D8]">
+        <p className="text-[11px] font-semibold tracking-[0.16em] text-[#6e6e73] uppercase">Listen</p>
+        <h2 className="mt-1 text-[28px] font-semibold tracking-[-0.03em] text-[#1d1d1f]">Soundtracks</h2>
+        <p className="mt-1 max-w-xl text-[15px] leading-6 text-[#6e6e73]">
           Four moods for the day. Nothing plays in the desk. Each title opens a search in Apple Music.
         </p>
       </div>
@@ -77,7 +77,7 @@ export function SoundtrackPlayer({ initialPlaylist }: { initialPlaylist?: string
 
 function Cover({ playlist, selected = false }: { playlist: Soundtrack; selected?: boolean }) {
   return (
-    <span className={cn("relative block aspect-square overflow-hidden rounded-2xl bg-black", selected && "ring-2 ring-[#FA2D48] ring-offset-2 ring-offset-[#0B0B0F]")}>
+    <span className={cn("relative block aspect-square overflow-hidden rounded-2xl bg-[#e8e8ed]", selected && "ring-2 ring-[#0071e3] ring-offset-2 ring-offset-[#f5f5f7]")}>
       <Image src={playlist.image} alt={playlist.alt} fill sizes="168px" className="object-cover" loading="eager" />
     </span>
   )

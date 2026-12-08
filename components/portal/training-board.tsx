@@ -109,7 +109,7 @@ export function TrainingBoard({ recovery }: { recovery: number | null }) {
           <h2 className="mt-2 text-[22px] font-semibold tracking-[-0.03em]" style={{ color: ZONE_TONE[plan?.zone ?? "green"] }}>
             {plan?.session.title ?? "Today's session"}
           </h2>
-          <p className="mt-1 text-[15px] text-[#D4D4D8]">
+          <p className="mt-1 text-[15px] text-[#6e6e73]">
             {plan?.session.rest ? "Optional and easy." : plan?.movements[0]?.cue ?? "Volume follows recovery."}
           </p>
         </div>
@@ -122,14 +122,14 @@ export function TrainingBoard({ recovery }: { recovery: number | null }) {
             type="button"
             role="radio"
             aria-checked={program === item.slug}
-            className={cn("h-11 rounded-full px-4 text-[14px]", program === item.slug ? "bg-[#F5F5F7] text-[#121214]" : "bg-white/8 text-[#F5F5F7]")}
+            className={cn("h-11 rounded-full px-4 text-[14px]", program === item.slug ? "bg-[#1d1d1f] text-white" : "bg-black/5 text-[#1d1d1f]")}
             onClick={() => setProgram(item.slug)}
           >
             {item.name}
           </button>
         ))}
       </div>
-      {plan?.session.rest ? <p className="mt-3 text-[15px] text-[#D4D4D8]">Rest day. The short list is optional.</p> : null}
+      {plan?.session.rest ? <p className="mt-3 text-[15px] text-[#6e6e73]">Rest day. The short list is optional.</p> : null}
       <ul className="mt-4 grid gap-3">
         {(plan?.movements ?? []).map((seed) => {
           const movement = movementFor(seed)
@@ -155,7 +155,7 @@ export function TrainingBoard({ recovery }: { recovery: number | null }) {
                       type="button"
                       aria-pressed={done}
                       aria-label={`${movement.name} set ${index + 1}`}
-                      className={cn("grid size-11 place-items-center rounded-full text-[15px] font-semibold", done ? "bg-[#F5F5F7] text-[#121214]" : "bg-white/8 ring-1 ring-white/15")}
+                      className={cn("grid size-11 place-items-center rounded-full text-[15px] font-semibold", done ? "bg-[#1d1d1f] text-white" : "bg-black/5 ring-1 ring-black/10")}
                       onClick={() => {
                         const doneNext = draft.done.slice()
                         while (doneNext.length < movement.sets) doneNext.push(false)
@@ -175,7 +175,7 @@ export function TrainingBoard({ recovery }: { recovery: number | null }) {
                   value={draft.weight}
                   aria-label={`${movement.name} weight`}
                   placeholder="Weight"
-                  className="h-11 border-0 bg-white/6"
+                  className="h-11 border-0 bg-black/5"
                   onChange={(event) => updateDraft(movement.exerciseId, { weight: event.target.value, reps: draft.reps, done: draft.done })}
                   onBlur={() => void persist(movement)}
                 />
@@ -183,7 +183,7 @@ export function TrainingBoard({ recovery }: { recovery: number | null }) {
                   value={draft.reps}
                   aria-label={`${movement.name} reps`}
                   placeholder="Reps"
-                  className="h-11 border-0 bg-white/6"
+                  className="h-11 border-0 bg-black/5"
                   onChange={(event) => updateDraft(movement.exerciseId, { reps: event.target.value, weight: draft.weight, done: draft.done })}
                   onBlur={() => void persist(movement)}
                 />
